@@ -567,9 +567,8 @@ jobs:
                   <TextView android:id="@+id/tvMotivoBloqueioMapa" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:text="ALERTA" android:textColor="#FF5252" android:textStyle="bold" android:textSize="10sp" />
               </LinearLayout>
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="4dp">
-                  <TextView android:id="@+id/tvMapDestino" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Street View (toque p/ abrir)" android:textColor="#00A2FF" android:textStyle="bold" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" />
+                  <TextView android:id="@+id/tvMapDestino" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Street View • carregamento direto" android:textColor="#00A2FF" android:textStyle="bold" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" />
                   <TextView android:id="@+id/tvMapTimer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#00A2FF" android:textStyle="bold" android:textSize="10sp" android:layout_marginStart="6dp" android:visibility="gone" />
-                  <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnAbrirStreetApp" android:layout_width="wrap_content" android:layout_height="30dp" android:text="App 360" android:textSize="10sp" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:paddingStart="10dp" android:paddingEnd="10dp" android:layout_marginStart="6dp" />
                   <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnFecharMapa" android:layout_width="34dp" android:layout_height="30dp" android:text="X" android:textSize="11sp" android:background="@drawable/bg_btn_red" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginStart="6dp" />
               </LinearLayout>
               <WebView android:id="@+id/webStreetView" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="#101820" />
@@ -1461,6 +1460,7 @@ jobs:
           import android.widget.Toast
           import android.webkit.WebView
           import android.webkit.WebSettings
+          import android.webkit.WebViewClient
           import androidx.core.content.FileProvider
           import java.io.File
           import java.net.URLEncoder
@@ -2207,15 +2207,22 @@ jobs:
                       webStreet.settings.loadWithOverviewMode = true
                       webStreet.settings.useWideViewPort = true
                       webStreet.settings.javaScriptCanOpenWindowsAutomatically = true
+                      webStreet.settings.setSupportMultipleWindows(false)
+                      webStreet.webViewClient = WebViewClient()
                       buscarCoordenadas(e) { lat, lng ->
+                          // Solicita diretamente uma panoramica Street View, sem pagina intermediaria.
+                          // O Google Maps apresenta o mapa quando nao existe cobertura panoramica no ponto.
                           val url = if (lat != null && lng != null) {
-                              "https://www.google.com/maps?layer=c&cbll=$lat,$lng"
+                              "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=$lat,$lng"
                           } else {
+                              // Sem coordenadas, pesquisa o destino; nao e possivel garantir a abertura da panoramica.
                               "https://www.google.com/maps/search/?api=1&query=" + Uri.encode(formatarEnd(e))
                           }
-                          try { webStreet.loadUrl(url) } catch (_: Exception) {}
+                          try {
+                              webStreet.stopLoading()
+                              webStreet.loadUrl(url)
+                          } catch (_: Exception) {}
                       }
-                      view.findViewById<Button>(R.id.btnAbrirStreetApp).setOnClickListener { abrirStreetViewNativo(e) }
                       view.findViewById<Button>(R.id.btnFecharMapa).setOnClickListener {
                           if (tempoAutoFechar > 0) removerTudo() else removerMapa()
                       }
@@ -4199,4 +4206,3 @@ jobs:
         with:
           name: CorridaCerta-v8.8-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-
