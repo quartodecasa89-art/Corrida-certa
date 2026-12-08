@@ -2303,13 +2303,13 @@ jobs:
               private lateinit var overlayManager: OverlayManager
               private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
               // [OTIMIZACAO] regex pre-compilados: antes eram recriados a cada leitura de tela (7 objetos por frame)
-              private val REGEX_VALOR = REGEX_VALOR
-              private val REGEX_NOTA = REGEX_NOTA
-              private val REGEX_KM = REGEX_KM
-              private val REGEX_M = REGEX_M
-              private val REGEX_H = REGEX_H
-              private val REGEX_MIN = REGEX_MIN
-              private val REGEX_VALOR_PURO = REGEX_VALOR_PURO
+              private val REGEX_VALOR = Regex("""(?:R\$\s*)?([0-9]{1,4}(?:[.,][0-9]{1,2})?)""", RegexOption.IGNORE_CASE)
+              private val REGEX_NOTA = Regex("""(?:★\s*)?\(?\s*([3-5][.,][0-9]{1,2})\s*\)?""", RegexOption.IGNORE_CASE)
+              private val REGEX_KM = Regex("""([0-9]+(?:[.,][0-9]+)?)\s*km\b""", RegexOption.IGNORE_CASE)
+              private val REGEX_M = Regex("""([0-9]+(?:[.,][0-9]+)?)\s*m\b""", RegexOption.IGNORE_CASE)
+              private val REGEX_H = Regex("""([0-9]+)\s*h(?:oras?)?\b""", RegexOption.IGNORE_CASE)
+              private val REGEX_MIN = Regex("""([0-9]+)\s*(?:min(?:utos?)?\b|')""", RegexOption.IGNORE_CASE)
+              private val REGEX_VALOR_PURO = Regex("""^\s*(?:R\$\s*)?[0-9]{1,4}(?:[.,][0-9]{2})?\s*$""", RegexOption.IGNORE_CASE)
               // [OTIMIZACAO] copia/conversao do frame do OCR sai da thread principal
               private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
               private var ultimoHashOcr = 0
@@ -2657,19 +2657,7 @@ jobs:
                                   if (soft == null) { ocrEmAndamento = false; return@execute }
                                   handler.post { processarFrameOcr(soft) }
                               }
-                                      val linhaInteresse = todasLinhas.firstOrNull { it.text.contains("Tenho interesse", true) }
-                                      if (linhaInteresse != null && linhaInteresse.boundingBox != null) {
-                                          val yBot = linhaInteresse.boundingBox!!.bottom
-                                          val yTop = (yBot - (alturaTela * 0.44f)).toInt().coerceAtLeast(0)
-                                          val faixa = todasLinhas.filter {
-                                              val t = it.boundingBox?.top ?: -1
-                                              t in yTop..yBot
-                                          }.map { it.text.trim() }.filter { it.isNotEmpty() }
-                                          processar(faixa, "OCR-RADAR", jaIsolado = true)
-                                      } else if (textosTodos.isNotEmpty()) {
-                                          processar(textosTodos, "OCR", jaIsolado = false)
-                                      }
-                          }
+                                                                }
                           override fun onFailure(e: Int) { ocrEmAndamento = false }
                       })
                   } catch (_: Exception) { ocrEmAndamento = false }
@@ -2830,6 +2818,8 @@ jobs:
                       if (valor == null) { valor = v; idxValor = i }
                   }
                   if (valor == null || idxValor == -1) return null
+                  val valorFinal: Double = valor ?: return null
+
 
                   // 1b. Categoria logo acima do preço: UberX, Comfort, Comfort Business, Black, Elétrico, Priority etc.
                   var categoria = ""
@@ -2886,11 +2876,16 @@ jobs:
                                   break
                               }
                           }
-
-                          val kmLinha = rKm.findAll(textoCombinado).sumOf { it.groupValues[1].replace(",", ".").toDoubleOrNull() ?: 0.0 } +
-                              rM.findAll(textoCombinado).sumOf { (it.groupValues[1].toDoubleOrNull() ?: 0.0) / 1000.0 }
-                          val minLinha = rH.findAll(textoCombinado).sumOf { (it.groupValues[1].toIntOrNull() ?: 0) * 60 } +
-                              rMin.findAll(textoCombinado).sumOf { it.groupValues[1].toIntOrNull() ?: 0 }
+                          val kmLinha: Double = rKm.findAll(textoCombinado).map { match: MatchResult ->
+                              match.groupValues[1].replace(",", ".").toDoubleOrNull() ?: 0.0
+                          }.sum() + rM.findAll(textoCombinado).map { match: MatchResult ->
+                              (match.groupValues[1].replace(",", ".").toDoubleOrNull() ?: 0.0) / 1000.0
+                          }.sum()
+                          val minLinha: Int = rH.findAll(textoCombinado).map { match: MatchResult ->
+                              (match.groupValues[1].toIntOrNull() ?: 0) * 60
+                          }.sum() + rMin.findAll(textoCombinado).map { match: MatchResult ->
+                              match.groupValues[1].toIntOrNull() ?: 0
+                          }.sum()
 
                           if (kmLinha > 0.0 || minLinha > 0) {
                               km += kmLinha
@@ -2922,9 +2917,9 @@ jobs:
                   if (idxAceitar != -1 || linhas.any { it.contains("Negocia", true) }) {
                       val startNeg = if (idxAceitar != -1) idxAceitar + 1 else idxsTrechos.last() + 1
                       for (k in startNeg until linhas.size) {
-                          rVal.findAll(linhas[k]).forEach { m ->
+                          rVal.findAll(linhas[k]).forEach { m: MatchResult ->
                               val vOp = m.groupValues[1].replace(",", ".").toDoubleOrNull()
-                              if (vOp != null && vOp > valor && vOp !in opcoesNegocia && opcoesNegocia.size < 3) {
+                              if (vOp != null && vOp > valorFinal && vOp !in opcoesNegocia && opcoesNegocia.size < 3) {
                                   opcoesNegocia.add(vOp)
                               }
                           }
@@ -2943,9 +2938,9 @@ jobs:
                   }
                   val orig = if (idxsTrechos.isNotEmpty()) endApos(idxsTrechos[0] + 1) else ""
                   val dest = if (idxsTrechos.size >= 2) endApos(idxsTrechos[1] + 1) else orig
-                  val lucro = valor - (km * RatoStorage.calcularCustoPorKm(this))
+                  val lucro = valorFinal - (km * RatoStorage.calcularCustoPorKm(this))
                   val appNome = detectarPlataforma(ultimoPacote)
-                  return DadosCorrida(valor, km, min, valor / km, if (min > 0) (valor / min) * 60.0 else 0.0, orig, dest, RatoStorage.verificarBloqueioTexto(this, orig, dest), nota, lucro, opcoesNegocia, appNome, categoria)
+                  return DadosCorrida(valorFinal, km, min, valorFinal / km, if (min > 0) (valorFinal / min) * 60.0 else 0.0, orig, dest, RatoStorage.verificarBloqueioTexto(this, orig, dest), nota, lucro, opcoesNegocia, appNome, categoria)
               }
 
               private fun salvarLog(m: String) = getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).edit().putString("ultimo_log", m).apply()
