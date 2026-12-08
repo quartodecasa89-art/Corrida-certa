@@ -16,7 +16,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Criar projeto Corrida Certa v9.1 - Voos e bolha de meta
+      - name: Criar projeto Corrida Certa v9.4 - Pre-busca de destino e Slim arredondado
         run: |
           mkdir -p app/src/main/java/com/ratodriver/app app/src/main/res/layout app/src/main/res/drawable app/src/main/res/values app/src/main/res/xml
 
@@ -775,7 +775,7 @@ jobs:
           class SlimLedCard @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
               private val dens = resources.displayMetrics.density
               private var corLed = Color.parseColor("#00E676")
-              private val chanfro = 15f * dens
+              private val raioCanto = 13f * dens
               private val caminho = Path()
               private val medida = PathMeasure()
               private var pontos: MutableList<FloatArray> = ArrayList(96)
@@ -821,17 +821,10 @@ jobs:
               private fun montarCaminho(w: Float, h: Float) {
                   if (w <= 0f || h <= 0f) { totalLed = 0; return }
                   val m = 3f * dens
-                  val c = chanfro.coerceAtMost(minOf(w, h) / 3f)
+                  val r = raioCanto.coerceAtMost(minOf(w, h) / 2f)
                   caminho.reset()
-                  caminho.moveTo(m + c, m)
-                  caminho.lineTo(w - m - c, m)
-                  caminho.lineTo(w - m, m + c)
-                  caminho.lineTo(w - m, h - m - c)
-                  caminho.lineTo(w - m - c, h - m)
-                  caminho.lineTo(m + c, h - m)
-                  caminho.lineTo(m, h - m - c)
-                  caminho.lineTo(m, m + c)
-                  caminho.close()
+                  // Retangulo horizontal com quatro cantos arredondados; LEDs percorrem todo o perimetro.
+                  caminho.addRoundRect(m, m, w - m, h - m, r, r, Path.Direction.CW)
                   medida.setPath(caminho, true)
                   comprimento = medida.length
                   if (comprimento <= 0f) { totalLed = 0; return }
@@ -1868,6 +1861,9 @@ jobs:
                       falar(msgVoz)
 
                       val endMapa = dados.destino.ifBlank { dados.origem }
+                      // Pre-busca do destino assim que a corrida e identificada. O Geocoder grava
+                      // as coordenadas no cache para que o toque no Slim reutilize o resultado.
+                      if (endMapa.isNotBlank()) buscarCoordenadas(endMapa) { _, _ -> }
                       if (somenteMapa && endMapa.isNotBlank()) {
                           mostrarStreetViewTopo(endMapa, corLed, alertaTexto, tempo, dados)
                           return@post
@@ -2433,7 +2429,7 @@ jobs:
                   instancia = this
                   overlayManager = OverlayManager.getInstance(this)
                   if (RatoStorage.isAppEncerrado(this)) { encerrarCompletamente(); return }
-                  salvarLog("Corrida Certa v9.1 (card SLIM LED) conectado!")
+                  salvarLog("Corrida Certa v9.4 (pré-busca de destino + Slim LED arredondado) conectado!")
                   overlayManager.atualizarWidgetMeta(forcar = true)
                   overlayManager.atualizarBotaoRec()
                   iniciarGps()
