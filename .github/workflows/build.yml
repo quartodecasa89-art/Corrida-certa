@@ -2208,7 +2208,18 @@ jobs:
                       webStreet.settings.useWideViewPort = true
                       webStreet.settings.javaScriptCanOpenWindowsAutomatically = true
                       webStreet.settings.setSupportMultipleWindows(false)
-                      webStreet.webViewClient = WebViewClient()
+                      webStreet.settings.userAgentString = webStreet.settings.userAgentString.replace("; wv", "")
+                      var fallbackStreetUrl = "https://www.google.com/maps/search/?api=1&query=" + Uri.encode(formatarEnd(e))
+                      webStreet.webViewClient = object : WebViewClient() {
+                          override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
+                              val target = request.url
+                              if (target.scheme == "http" || target.scheme == "https") return false
+                              // O Google Maps tenta abrir intent:// no WebView Android (ERR_UNKNOWN_URL_SCHEME).
+                              // Mantemos o motorista dentro do painel e redirecionamos para a versão web.
+                              view.loadUrl(fallbackStreetUrl)
+                              return true
+                          }
+                      }
                       buscarCoordenadas(e) { lat, lng ->
                           // Solicita diretamente uma panoramica Street View, sem pagina intermediaria.
                           // O Google Maps apresenta o mapa quando nao existe cobertura panoramica no ponto.
@@ -2218,6 +2229,7 @@ jobs:
                               // Sem coordenadas, pesquisa o destino; nao e possivel garantir a abertura da panoramica.
                               "https://www.google.com/maps/search/?api=1&query=" + Uri.encode(formatarEnd(e))
                           }
+                          fallbackStreetUrl = if (lat != null && lng != null) "https://maps.google.com/?layer=c&cbll=$lat,$lng" else url
                           try {
                               webStreet.stopLoading()
                               webStreet.loadUrl(url)
@@ -3782,49 +3794,87 @@ jobs:
           cat << 'EOF' > app/src/main/java/com/ratodriver/app/FlightActivity.kt
           package com.ratodriver.app
 
+          import android.annotation.SuppressLint
           import android.app.AlertDialog
           import android.os.Bundle
           import android.os.CountDownTimer
           import android.os.Handler
           import android.os.Looper
-          import android.view.Gravity
           import android.view.View
+          import android.webkit.WebChromeClient
+          import android.webkit.WebResourceRequest
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
           import android.widget.*
           import androidx.appcompat.app.AppCompatActivity
-          import org.json.JSONObject
-          import java.net.HttpURLConnection
-          import java.net.URL
-          import java.time.Instant
-          import java.time.OffsetDateTime
-          import java.time.LocalDateTime
-          import java.time.ZoneId
           import java.util.Locale
-          import java.util.concurrent.Executors
 
           class FlightActivity : AppCompatActivity() {
               private val prefs by lazy { getSharedPreferences("rato_prefs", MODE_PRIVATE) }
-              private val worker = Executors.newSingleThreadExecutor()
               private val handler = Handler(Looper.getMainLooper())
               private lateinit var airportInput: EditText
-              private lateinit var airportSpinner: Spinner
-              private lateinit var apiStatus: TextView
-              private lateinit var flightsBox: LinearLayout
-              private lateinit var alertButton: Button
-              private var lastFlights = org.json.JSONArray()
+              private lateinit var status: TextView
+              private lateinit var flightWeb: WebView
               private var popupTimer: CountDownTimer? = null
               private var lastHourlyPopup = 0L
 
-              private val refreshCheck = object : Runnable {
-                  override fun run() {
-                      if (prefs.getString("aerodatabox_key", "").orEmpty().isNotBlank() && !isFinishing) loadFlights()
-                      handler.postDelayed(this, 15 * 60 * 1000L)
+              private val airportLabels = arrayOf(
+                  "Salvador (SSA)", "São Paulo - Guarulhos (GRU)", "São Paulo - Congonhas (CGH)",
+                  "Rio de Janeiro - Galeão (GIG)", "Brasília (BSB)", "Recife (REC)",
+                  "Fortaleza (FOR)", "Belo Horizonte (CNF)", "Curitiba (CWB)", "Porto Alegre (POA)"
+              )
+              private val airportCodes = arrayOf("SSA", "GRU", "CGH", "GIG", "BSB", "REC", "FOR", "CNF", "CWB", "POA")
+
+              private fun arrivalsUrl(code: String): String =
+                  "https://www.flightradar24.com/data/airports/${code.lowercase(Locale.ROOT)}/arrivals"
+
+              @SuppressLint("SetJavaScriptEnabled")
+              private fun configureWebView(web: WebView) {
+                  web.settings.javaScriptEnabled = true
+                  web.settings.domStorageEnabled = true
+                  web.settings.databaseEnabled = true
+                  web.settings.loadsImagesAutomatically = true
+                  web.settings.useWideViewPort = true
+                  web.settings.loadWithOverviewMode = true
+                  web.settings.javaScriptCanOpenWindowsAutomatically = true
+                  web.settings.setSupportMultipleWindows(false)
+                  web.webChromeClient = WebChromeClient()
+                  web.webViewClient = object : WebViewClient() {
+                      override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                          val target = request.url
+                          return if (target.scheme == "http" || target.scheme == "https") {
+                              false
+                          } else {
+                              // Evita que esquemas externos/intent:// sejam enviados ao WebView.
+                              true
+                          }
+                      }
+                      override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+                          status.text = "Carregando chegadas do Flightradar24..."
+                      }
+                      override fun onPageFinished(view: WebView, url: String) {
+                          status.text = "Flightradar24 • ${airportInput.text.toString().uppercase(Locale.ROOT)}"
+                      }
                   }
+              }
+
+              private fun loadAirport() {
+                  val code = airportInput.text.toString().trim().uppercase(Locale.ROOT)
+                  if (!code.matches(Regex("[A-Z]{3}"))) {
+                      status.text = "Informe um código IATA válido com 3 letras."
+                      return
+                  }
+                  prefs.edit().putString("flight_airport", code).apply()
+                  status.text = "Abrindo chegadas de $code..."
+                  flightWeb.loadUrl(arrivalsUrl(code))
               }
 
               private val hourlyCheck = object : Runnable {
                   override fun run() {
-                      if (prefs.getBoolean("flight_alerts_enabled", false) && System.currentTimeMillis() - lastHourlyPopup >= 60 * 60 * 1000L) {
-                          showNextFlightsPopup()
+                      if (prefs.getBoolean("flight_alerts_enabled", false) &&
+                          System.currentTimeMillis() - lastHourlyPopup >= 60 * 60 * 1000L &&
+                          !isFinishing) {
+                          showArrivalsPopup()
                           lastHourlyPopup = System.currentTimeMillis()
                       }
                       handler.postDelayed(this, 60_000L)
@@ -3833,126 +3883,126 @@ jobs:
 
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
-                  val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(18, 18, 18, 18); setBackgroundColor(0xFF060A12.toInt()) }
-                  root.addView(TextView(this).apply { text = "CHEGADAS DE VOOS"; textSize = 22f; setTextColor(0xFF00A2FF.toInt()); setTypeface(null, android.graphics.Typeface.BOLD) })
-                  root.addView(TextView(this).apply { text = "Dados de chegada • horários locais do aeroporto"; textSize = 12f; setTextColor(0xFFB0BEC5.toInt()); setPadding(0, 4, 0, 12) })
-                  airportInput = EditText(this).apply { hint = "Código IATA (ex.: SSA)"; setSingleLine(true); setText(prefs.getString("flight_airport", "SSA")); setTextColor(-1); setHintTextColor(0xFF8A9AAF.toInt()) }
-                  root.addView(airportInput)
-                  airportSpinner = Spinner(this)
-                  val airportLabels = arrayOf("Salvador (SSA)", "São Paulo - Guarulhos (GRU)", "São Paulo - Congonhas (CGH)", "Rio de Janeiro - Galeão (GIG)", "Brasília (BSB)", "Recife (REC)", "Fortaleza (FOR)", "Belo Horizonte (CNF)", "Curitiba (CWB)", "Porto Alegre (POA)")
-                  val airportCodes = arrayOf("SSA", "GRU", "CGH", "GIG", "BSB", "REC", "FOR", "CNF", "CWB", "POA")
-                  airportSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, airportLabels)
-                  airportSpinner.setSelection(airportCodes.indexOf(prefs.getString("flight_airport", "SSA")).coerceAtLeast(0))
-                  airportSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-                      override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
-                      override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) { airportInput.setText(airportCodes[position]) }
+                  val root = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      setPadding(12, 12, 12, 8)
+                      setBackgroundColor(0xFF060A12.toInt())
                   }
-                  root.addView(airportSpinner)
+                  root.addView(TextView(this).apply {
+                      text = "CHEGADAS DE VOOS"
+                      textSize = 21f
+                      setTextColor(0xFF00A2FF.toInt())
+                      setTypeface(null, android.graphics.Typeface.BOLD)
+                  })
+                  root.addView(TextView(this).apply {
+                      text = "Informações exibidas diretamente pelo site Flightradar24"
+                      textSize = 12f
+                      setTextColor(0xFFB0BEC5.toInt())
+                      setPadding(0, 3, 0, 8)
+                  })
+                  airportInput = EditText(this).apply {
+                      hint = "Código IATA (ex.: SSA)"
+                      setSingleLine(true)
+                      setText(prefs.getString("flight_airport", "SSA"))
+                      setTextColor(-1)
+                      setHintTextColor(0xFF8A9AAF.toInt())
+                  }
+                  root.addView(airportInput)
+                  val spinner = Spinner(this)
+                  spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, airportLabels)
+                  spinner.setSelection(airportCodes.indexOf(prefs.getString("flight_airport", "SSA")).coerceAtLeast(0))
+                  spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+                      override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+                      override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                          airportInput.setText(airportCodes[position])
+                      }
+                  }
+                  root.addView(spinner)
                   val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                  actions.addView(Button(this).apply { text = "Atualizar"; setOnClickListener { loadFlights() } }, LinearLayout.LayoutParams(0, -2, 1f))
-                  actions.addView(Button(this).apply { text = "API / Chave"; setOnClickListener { configureApiKey() } }, LinearLayout.LayoutParams(0, -2, 1f))
+                  actions.addView(Button(this).apply {
+                      text = "Abrir chegadas"
+                      setOnClickListener { loadAirport() }
+                  }, LinearLayout.LayoutParams(0, -2, 1f))
+                  actions.addView(Button(this).apply {
+                      text = "Atualizar"
+                      setOnClickListener { flightWeb.reload() }
+                  }, LinearLayout.LayoutParams(0, -2, 1f))
                   root.addView(actions)
-                  apiStatus = TextView(this).apply { text = "Configure sua chave AeroDataBox para consultar os voos."; textSize = 12f; setTextColor(0xFFFFC857.toInt()); setPadding(0, 10, 0, 8) }
-                  root.addView(apiStatus)
-                  alertButton = Button(this).apply { text = if (prefs.getBoolean("flight_alerts_enabled", false)) "Desativar alerta por hora" else "Ativar alerta por hora"; setOnClickListener { val on = !prefs.getBoolean("flight_alerts_enabled", false); prefs.edit().putBoolean("flight_alerts_enabled", on).apply(); text = if (on) "Desativar alerta por hora" else "Ativar alerta por hora"; if (on) { lastHourlyPopup = System.currentTimeMillis(); Toast.makeText(this@FlightActivity, "Alertas horários ativados enquanto esta tela estiver aberta", Toast.LENGTH_LONG).show() } } }
-                  root.addView(alertButton)
-                  root.addView(Button(this).apply { text = "Mostrar próximos 5 agora"; setOnClickListener { showNextFlightsPopup() } })
-                  flightsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 12, 0, 12) }
-                  val scroll = ScrollView(this).apply { addView(flightsBox) }
-                  root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+                  val alerts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                  alerts.addView(Button(this).apply {
+                      text = if (prefs.getBoolean("flight_alerts_enabled", false)) "Desativar aviso horário" else "Ativar aviso horário"
+                      setOnClickListener {
+                          val enabled = !prefs.getBoolean("flight_alerts_enabled", false)
+                          prefs.edit().putBoolean("flight_alerts_enabled", enabled).apply()
+                          text = if (enabled) "Desativar aviso horário" else "Ativar aviso horário"
+                          lastHourlyPopup = System.currentTimeMillis()
+                          Toast.makeText(this@FlightActivity, if (enabled) "Aviso horário ativado enquanto esta tela estiver aberta" else "Aviso desativado", Toast.LENGTH_SHORT).show()
+                      }
+                  }, LinearLayout.LayoutParams(0, -2, 1f))
+                  alerts.addView(Button(this).apply {
+                      text = "Mostrar por 30s"
+                      setOnClickListener { showArrivalsPopup() }
+                  }, LinearLayout.LayoutParams(0, -2, 1f))
+                  root.addView(alerts)
+                  status = TextView(this).apply {
+                      text = "Carregando Flightradar24..."
+                      textSize = 11f
+                      setTextColor(0xFFFFC857.toInt())
+                      setPadding(0, 5, 0, 5)
+                  }
+                  root.addView(status)
+                  flightWeb = WebView(this).apply {
+                      layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
+                      setBackgroundColor(0xFF101820.toInt())
+                  }
+                  configureWebView(flightWeb)
+                  root.addView(flightWeb)
                   root.addView(Button(this).apply { text = "Voltar"; setOnClickListener { finish() } })
                   setContentView(root)
                   lastHourlyPopup = System.currentTimeMillis()
-                  handler.post(hourlyCheck)
-                  handler.postDelayed(refreshCheck, 15 * 60 * 1000L)
-                  if (prefs.getString("aerodatabox_key", "").orEmpty().isNotBlank()) loadFlights()
+                  handler.postDelayed(hourlyCheck, 60_000L)
+                  loadAirport()
               }
 
-              private fun configureApiKey() {
-                  val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(30, 12, 30, 4) }
-                  val key = EditText(this).apply { hint = "Sua chave AeroDataBox (X-Api-Key)"; inputType = 0x00000081; setText(prefs.getString("aerodatabox_key", "")) }
-                  box.addView(TextView(this).apply { text = "Crie uma chave em aerodatabox.com. Ela ficará salva somente neste aparelho."; setTextColor(0xFF667788.toInt()); textSize = 12f })
-                  box.addView(key)
-                  AlertDialog.Builder(this).setTitle("Configurar API de voos").setView(box).setPositiveButton("Salvar") { _, _ -> prefs.edit().putString("aerodatabox_key", key.text.toString().trim()).apply(); loadFlights() }.setNegativeButton("Cancelar", null).show()
-              }
-
-              private fun loadFlights() {
-                  val key = prefs.getString("aerodatabox_key", "").orEmpty()
-                  val airport = airportInput.text.toString().trim().uppercase(Locale.ROOT)
-                  if (key.isBlank()) { configureApiKey(); return }
-                  if (!airport.matches(Regex("[A-Z]{3}"))) { apiStatus.text = "Informe um código IATA de 3 letras."; return }
-                  prefs.edit().putString("flight_airport", airport).apply()
-                  apiStatus.text = "Consultando chegadas de $airport..."
-                  worker.execute {
-                      try {
-                          val url = URL("https://api.aerodatabox.com/flights/airports/iata/$airport?offsetMinutes=-120&durationMinutes=720&direction=Arrival&withLeg=true&withLocation=true")
-                          val conn = (url.openConnection() as HttpURLConnection).apply { requestMethod = "GET"; connectTimeout = 15000; readTimeout = 15000; setRequestProperty("X-Api-Key", key); setRequestProperty("Accept", "application/json") }
-                          val code = conn.responseCode
-                          val body = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
-                          conn.disconnect()
-                          if (code !in 200..299) throw Exception("API respondeu HTTP $code. Verifique chave, plano e limite de consultas.")
-                          val arr = JSONObject(body).optJSONArray("arrivals") ?: org.json.JSONArray()
-                          runOnUiThread { lastFlights = arr; renderFlights(arr, airport) }
-                      } catch (e: Exception) { runOnUiThread { apiStatus.text = "Falha ao consultar: ${e.message ?: "erro de conexão"}" } }
+              @SuppressLint("SetJavaScriptEnabled")
+              private fun showArrivalsPopup() {
+                  if (isFinishing) return
+                  val code = airportInput.text.toString().trim().uppercase(Locale.ROOT).ifBlank { "SSA" }
+                  val popupWeb = WebView(this).apply {
+                      layoutParams = LinearLayout.LayoutParams(-1, (resources.displayMetrics.density * 520).toInt())
+                      setBackgroundColor(0xFF101820.toInt())
                   }
-              }
-
-              private fun movement(f: JSONObject): JSONObject = f.optJSONObject("arrival") ?: f.optJSONObject("movement") ?: JSONObject()
-              private fun timeValue(m: JSONObject): String {
-                  val revised = m.optJSONObject("revisedTime")
-                  val scheduled = m.optJSONObject("scheduledTime")
-                  return revised?.optString("local").takeUnless { it.isNullOrBlank() } ?: scheduled?.optString("local").orEmpty()
-              }
-              private fun parseMillis(value: String): Long = try { OffsetDateTime.parse(value).toInstant().toEpochMilli() } catch (_: Exception) { try { Instant.parse(value).toEpochMilli() } catch (_: Exception) { try { LocalDateTime.parse(value).atZone(ZoneId.of("America/Bahia")).toInstant().toEpochMilli() } catch (_: Exception) { 0L } } }
-              private fun flightTitle(f: JSONObject): String = f.optString("number", "Voo") + " • " + f.optJSONObject("airline")?.optString("name", "Companhia não informada").orEmpty()
-
-              private fun renderFlights(arr: org.json.JSONArray, airport: String) {
-                  flightsBox.removeAllViews()
-                  apiStatus.text = "Aeroporto $airport • ${arr.length()} chegada(s) retornada(s). Atualizado agora."
-                  if (arr.length() == 0) { flightsBox.addView(TextView(this).apply { text = "Nenhuma chegada retornada neste intervalo."; setTextColor(-1) }); return }
-                  val now = System.currentTimeMillis()
-                  for (i in 0 until arr.length()) {
-                      val f = arr.optJSONObject(i) ?: continue
-                      val m = movement(f)
-                      val status = f.optString("status", "Unknown")
-                      val time = timeValue(m)
-                      val millis = parseMillis(time)
-                      val label = when {
-                          status.contains("Arrived", true) || status.contains("Landed", true) -> "NO SOLO"
-                          status.contains("EnRoute", true) || status.contains("Approach", true) -> "EM VOO / APROXIMAÇÃO"
-                          status.contains("Cancelled", true) -> "CANCELADO"
-                          else -> "PREVISTO"
-                      }
-                      val elapsed = if (millis > 0 && millis <= now) " • chegou há ${((now - millis) / 60000L).coerceAtLeast(0)} min" else if (millis > now) " • chega em ${((millis - now) / 60000L).coerceAtLeast(0)} min" else ""
-                      val origin = f.optJSONObject("departure")?.optJSONObject("airport")?.optString("municipalityName").orEmpty().ifBlank { f.optJSONObject("departure")?.optJSONObject("airport")?.optString("name").orEmpty() }
-                      val card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(12, 10, 12, 10); setBackgroundColor(0xFF101B2B.toInt()); setElevation(2f) }
-                      card.addView(TextView(this).apply { text = flightTitle(f); textSize = 15f; setTextColor(0xFFFFFFFF.toInt()); setTypeface(null, android.graphics.Typeface.BOLD) })
-                      card.addView(TextView(this).apply { text = "$label • $status\nOrigem: ${origin.ifBlank { "Não informada" }}\nChegada: ${time.ifBlank { "horário indisponível" }}$elapsed"; textSize = 12f; setTextColor(0xFFB8C8D8.toInt()); setPadding(0, 4, 0, 0) })
-                      flightsBox.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 })
-                  }
-              }
-
-              private fun showNextFlightsPopup() {
-                  val now = System.currentTimeMillis()
-                  val next = (0 until lastFlights.length()).mapNotNull { lastFlights.optJSONObject(it) }.filter { f ->
-                      val status = f.optString("status", "")
-                      val t = parseMillis(timeValue(movement(f)))
-                      t > now && !status.contains("cancel", true)
-                  }.sortedBy { parseMillis(timeValue(movement(it))) }.take(5)
-                  val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(20, 10, 20, 10) }
-                  if (next.isEmpty()) content.addView(TextView(this).apply { text = "Não há voos futuros disponíveis na consulta atual." })
-                  next.forEach { f ->
-                      val t = parseMillis(timeValue(movement(f)))
-                      val mins = ((t - now) / 60000L).coerceAtLeast(0)
-                      content.addView(TextView(this).apply { text = "${flightTitle(f)}\nChegada em ${mins} min • ${timeValue(movement(f)).takeLast(5)}"; setPadding(0, 8, 0, 8); setTextColor(0xFF102030.toInt()) })
-                  }
-                  val dialog = AlertDialog.Builder(this).setTitle("PRÓXIMOS 5 VOOS").setView(content).setPositiveButton("Fechar", null).create()
+                  configureWebView(popupWeb)
+                  val dialog = AlertDialog.Builder(this)
+                      .setTitle("CHEGADAS • $code")
+                      .setView(popupWeb)
+                      .setNegativeButton("Fechar", null)
+                      .create()
+                  dialog.setOnDismissListener { popupTimer?.cancel(); popupWeb.stopLoading(); popupWeb.destroy() }
                   dialog.show()
+                  dialog.window?.setLayout(
+                      (resources.displayMetrics.widthPixels * 0.94).toInt(),
+                      (resources.displayMetrics.heightPixels * 0.72).toInt()
+                  )
+                  popupWeb.loadUrl(arrivalsUrl(code))
                   popupTimer?.cancel()
-                  popupTimer = object : CountDownTimer(30_000L, 1000L) { override fun onTick(m: Long) {}; override fun onFinish() { if (!isFinishing && dialog.isShowing) dialog.dismiss() } }.start()
+                  popupTimer = object : CountDownTimer(30_000L, 1000L) {
+                      override fun onTick(ms: Long) {
+                          dialog.setTitle("CHEGADAS • $code • ${((ms + 999) / 1000)}s")
+                      }
+                      override fun onFinish() { if (dialog.isShowing) dialog.dismiss() }
+                  }.start()
               }
 
-              override fun onDestroy() { handler.removeCallbacks(hourlyCheck); handler.removeCallbacks(refreshCheck); popupTimer?.cancel(); worker.shutdownNow(); super.onDestroy() }
+              override fun onDestroy() {
+                  handler.removeCallbacks(hourlyCheck)
+                  popupTimer?.cancel()
+                  if (::flightWeb.isInitialized) {
+                      flightWeb.stopLoading()
+                      flightWeb.destroy()
+                  }
+                  super.onDestroy()
+              }
           }
           EOF
 
