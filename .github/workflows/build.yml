@@ -16,9 +16,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Criar projeto Corrida Certa v9.5 - Anúncio afiliado na abertura
+      - name: Criar projeto Corrida Certa v9.6 - Imagem promocional e links rotativos
         run: |
-          mkdir -p app/src/main/java/com/ratodriver/app app/src/main/res/layout app/src/main/res/drawable app/src/main/res/values app/src/main/res/xml
+          mkdir -p app/src/main/java/com/ratodriver/app app/src/main/res/layout app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/values app/src/main/res/xml
+
+          if [ ! -f "promocao.jpg" ]; then
+            echo "ERRO: promocao.jpg não encontrada na raiz do repositório GitHub."
+            exit 1
+          fi
+          cp promocao.jpg app/src/main/res/drawable-nodpi/promocao.jpg
 
           if [ -f "icon.png" ]; then
             cp icon.png app/src/main/res/drawable/app_icon.png
@@ -85,8 +91,8 @@ jobs:
                   applicationId = "com.ratodriver.app"
                   minSdk = 26
                   targetSdk = 34
-                  versionCode = 35
-                  versionName = "9.5"
+                  versionCode = 36
+                  versionName = "9.6"
               }
               buildTypes { release { isMinifyEnabled = false } }
               compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
@@ -631,91 +637,67 @@ jobs:
                   ObjectAnimator.ofFloat(logo, "rotationY", -18f, 18f).apply { duration = 1300L; repeatMode = ValueAnimator.REVERSE; repeatCount = ValueAnimator.INFINITE; start() }
                   box.addView(logo)
                   box.addView(TextView(this).apply { text = "CORRIDA CERTA"; setTextColor(Color.parseColor("#00A2FF")); textSize = 26f; setTypeface(null, Typeface.BOLD_ITALIC); setPadding(0, 18, 0, 4) })
-                  box.addView(TextView(this).apply { text = "SUA CORRIDA. SEU LUCRO. • v9.4"; setTextColor(Color.WHITE); textSize = 11f })
+                  box.addView(TextView(this).apply { text = "SUA CORRIDA. SEU LUCRO. • v9.6"; setTextColor(Color.WHITE); textSize = 11f })
                   box.addView(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { isIndeterminate = true; indeterminateDrawable.setColorFilter(Color.parseColor("#00A2FF"), PorterDuff.Mode.SRC_IN); layoutParams = LinearLayout.LayoutParams(500, 24).apply { topMargin = 22 } })
                   root.addView(box, FrameLayout.LayoutParams(-1, -1)); setContentView(root)
                   Handler(Looper.getMainLooper()).postDelayed({ mostrarAnuncioAbertura() }, 1800L)
               }
 
+              private var linkAfiliadoAtual = ""
+
               private fun mostrarAnuncioAbertura() {
-                  val fundo = LinearLayout(this).apply {
-                      orientation = LinearLayout.VERTICAL
-                      gravity = Gravity.CENTER
-                      setPadding(24, 18, 24, 24)
-                      setBackgroundColor(Color.rgb(6, 10, 18))
+                  val links = arrayOf(
+                      "https://s.shopee.com.br/9fN6dspSqH",
+                      "https://s.shopee.com.br/8Krj3XeVy3",
+                      "https://s.shopee.com.br/6q2vGoJ1BD",
+                      "https://s.shopee.com.br/6VQ4sDfoQb",
+                      "https://s.shopee.com.br/1qeFJfARTS",
+                      "https://s.shopee.com.br/2LaVublfBa",
+                      "https://s.shopee.com.br/8fUZSI4oLC",
+                      "https://s.shopee.com.br/6VQ4sLTMvv"
+                  )
+                  val prefs = getSharedPreferences("corrida_certa_afiliados", MODE_PRIVATE)
+                  val indice = prefs.getInt("ultimo_link_index", 0).coerceIn(0, links.lastIndex)
+                  linkAfiliadoAtual = links[indice]
+                  prefs.edit().putInt("ultimo_link_index", (indice + 1) % links.size).apply()
+
+                  val root = FrameLayout(this).apply {
+                      setBackgroundColor(Color.BLACK)
                   }
-                  val topo = FrameLayout(this).apply {
-                      layoutParams = LinearLayout.LayoutParams(-1, 52)
+                  val imagem = ImageView(this).apply {
+                      setImageResource(R.drawable.promocao)
+                      scaleType = ImageView.ScaleType.FIT_CENTER
+                      adjustViewBounds = false
+                      isClickable = true
+                      isFocusable = true
+                      contentDescription = "Promoção de acessórios automotivos Shopee. Toque para conferir."
+                      setOnClickListener { abrirAfiliadoEContinuar() }
                   }
-                  val rotulo = TextView(this).apply {
-                      text = "CORRIDA CERTA • OFERTA PARCEIRA"
-                      setTextColor(Color.parseColor("#00A2FF"))
-                      textSize = 12f
-                      setTypeface(null, Typeface.BOLD)
-                      gravity = Gravity.CENTER_VERTICAL
-                  }
+                  root.addView(imagem, FrameLayout.LayoutParams(-1, -1))
+
                   val fechar = TextView(this).apply {
                       text = "X"
-                      textSize = 20f
+                      textSize = 19f
                       setTextColor(Color.WHITE)
                       setTypeface(null, Typeface.BOLD)
                       gravity = Gravity.CENTER
-                      setBackgroundColor(Color.rgb(170, 20, 35))
-                      isClickable = true
-                      isFocusable = true
-                      contentDescription = "Abrir oferta e continuar"
-                      layoutParams = FrameLayout.LayoutParams(46, 46, Gravity.END or Gravity.CENTER_VERTICAL)
-                      setOnClickListener { abrirAfiliadoEContinuar() }
-                  }
-                  topo.addView(rotulo)
-                  topo.addView(fechar)
-                  fundo.addView(topo)
-
-                  val oferta = LinearLayout(this).apply {
-                      orientation = LinearLayout.VERTICAL
-                      gravity = Gravity.CENTER
-                      setPadding(22, 30, 22, 30)
                       background = android.graphics.drawable.GradientDrawable().apply {
-                          setColor(Color.rgb(18, 29, 48))
-                          cornerRadius = 28f
-                          setStroke(3, Color.parseColor("#00A2FF"))
+                          setColor(Color.rgb(190, 25, 35))
+                          cornerRadius = 48f
+                          setStroke(2, Color.WHITE)
                       }
+                      elevation = 12f
                       isClickable = true
                       isFocusable = true
+                      contentDescription = "Fechar promoção e continuar"
+                      layoutParams = FrameLayout.LayoutParams(48, 48, Gravity.TOP or Gravity.END).apply {
+                          topMargin = 16
+                          marginEnd = 16
+                      }
                       setOnClickListener { abrirAfiliadoEContinuar() }
                   }
-                  oferta.addView(TextView(this).apply {
-                      text = "OFERTA SHOPEE"
-                      setTextColor(Color.parseColor("#FF6A00"))
-                      textSize = 29f
-                      setTypeface(null, Typeface.BOLD)
-                      gravity = Gravity.CENTER
-                  })
-                  oferta.addView(TextView(this).apply {
-                      text = "ACESSÓRIOS E NOVIDADES\nPARA SEU CARRO"
-                      setTextColor(Color.WHITE)
-                      textSize = 23f
-                      setTypeface(null, Typeface.BOLD)
-                      gravity = Gravity.CENTER
-                      setPadding(0, 22, 0, 18)
-                  })
-                  oferta.addView(TextView(this).apply {
-                      text = "Toque aqui para conferir a oferta"
-                      setTextColor(Color.parseColor("#B9C9DC"))
-                      textSize = 15f
-                      gravity = Gravity.CENTER
-                  })
-                  val lp = LinearLayout.LayoutParams(-1, 0, 1f)
-                  lp.topMargin = 12
-                  lp.bottomMargin = 18
-                  fundo.addView(oferta, lp)
-                  fundo.addView(TextView(this).apply {
-                      text = "Ao fechar ou tocar na oferta, você será direcionado ao link parceiro e o Corrida Certa continuará abrindo."
-                      setTextColor(Color.parseColor("#91A3B8"))
-                      textSize = 11f
-                      gravity = Gravity.CENTER
-                  })
-                  setContentView(fundo)
+                  root.addView(fechar)
+                  setContentView(root)
               }
 
               private fun abrirAfiliadoEContinuar() {
@@ -724,7 +706,7 @@ jobs:
                   val destino = if (RatoStorage.temAcessoLiberado(this)) MainActivity::class.java else LoginActivity::class.java
                   startActivity(Intent(this, destino))
                   try {
-                      val link = Intent(Intent.ACTION_VIEW, Uri.parse("https://s.shopee.com.br/2LaVshP0EP"))
+                      val link = Intent(Intent.ACTION_VIEW, Uri.parse(linkAfiliadoAtual))
                       startActivity(link)
                   } catch (_: Exception) {
                       Toast.makeText(this, "Não foi possível abrir a oferta. Continuando no Corrida Certa.", Toast.LENGTH_LONG).show()
