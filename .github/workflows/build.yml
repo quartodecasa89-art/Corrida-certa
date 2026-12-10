@@ -16,7 +16,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Criar projeto Corrida Certa v9.6 - Imagem promocional e links rotativos
+      - name: Criar projeto Corrida Certa v10.0 - Acesso livre
         run: |
           mkdir -p app/src/main/java/com/ratodriver/app app/src/main/res/layout app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/values app/src/main/res/xml
 
@@ -91,8 +91,8 @@ jobs:
                   applicationId = "com.ratodriver.app"
                   minSdk = 26
                   targetSdk = 34
-                  versionCode = 36
-                  versionName = "9.6"
+                  versionCode = 37
+                  versionName = "10.0"
               }
               buildTypes { release { isMinifyEnabled = false } }
               compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
@@ -119,7 +119,6 @@ jobs:
                   <activity android:name=".SplashActivity" android:exported="true">
                       <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
                   </activity>
-                  <activity android:name=".LoginActivity" android:exported="false" />
                   <activity android:name=".MainActivity" android:exported="false" />
                   <activity android:name=".HistoricoActivity" android:exported="false" />
                   <activity android:name=".MapaBloqueioActivity" android:exported="false" />
@@ -307,7 +306,7 @@ jobs:
                       </LinearLayout>
                   </LinearLayout>
 
-                  <TextView android:id="@+id/tvStatusLicenca" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="v8.8 • Licença ativa" android:background="@drawable/bg_input_box" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:padding="6dp" android:layout_marginBottom="10dp" />
+                  <TextView android:id="@+id/tvStatusLicenca" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="v10.0 • Gratuito e livre" android:background="@drawable/bg_input_box" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:padding="6dp" android:layout_marginBottom="10dp" />
 
                   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="6dp">
                       <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnHistorico" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="Histórico" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="5dp" />
@@ -637,7 +636,7 @@ jobs:
                   ObjectAnimator.ofFloat(logo, "rotationY", -18f, 18f).apply { duration = 1300L; repeatMode = ValueAnimator.REVERSE; repeatCount = ValueAnimator.INFINITE; start() }
                   box.addView(logo)
                   box.addView(TextView(this).apply { text = "CORRIDA CERTA"; setTextColor(Color.parseColor("#00A2FF")); textSize = 26f; setTypeface(null, Typeface.BOLD_ITALIC); setPadding(0, 18, 0, 4) })
-                  box.addView(TextView(this).apply { text = "SUA CORRIDA. SEU LUCRO. • v9.6"; setTextColor(Color.WHITE); textSize = 11f })
+                  box.addView(TextView(this).apply { text = "SUA CORRIDA. SEU LUCRO. • v10.0"; setTextColor(Color.WHITE); textSize = 11f })
                   box.addView(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { isIndeterminate = true; indeterminateDrawable.setColorFilter(Color.parseColor("#00A2FF"), PorterDuff.Mode.SRC_IN); layoutParams = LinearLayout.LayoutParams(500, 24).apply { topMargin = 22 } })
                   root.addView(box, FrameLayout.LayoutParams(-1, -1)); setContentView(root)
                   Handler(Looper.getMainLooper()).postDelayed({ mostrarAnuncioAbertura() }, 1800L)
@@ -703,8 +702,7 @@ jobs:
               private fun abrirAfiliadoEContinuar() {
                   if (encaminhado) return
                   encaminhado = true
-                  val destino = if (RatoStorage.temAcessoLiberado(this)) MainActivity::class.java else LoginActivity::class.java
-                  startActivity(Intent(this, destino))
+                  startActivity(Intent(this, MainActivity::class.java))
                   try {
                       val link = Intent(Intent.ACTION_VIEW, Uri.parse(linkAfiliadoAtual))
                       startActivity(link)
@@ -712,78 +710,6 @@ jobs:
                       Toast.makeText(this, "Não foi possível abrir a oferta. Continuando no Corrida Certa.", Toast.LENGTH_LONG).show()
                   }
                   finish()
-              }
-          }
-          EOF
-
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/LoginActivity.kt
-          package com.ratodriver.app
-          import android.accounts.AccountManager
-          import android.app.Activity
-          import android.content.Intent
-          import android.graphics.Color
-          import android.graphics.Typeface
-          import android.os.Bundle
-          import android.view.Gravity
-          import android.view.View
-          import android.widget.*
-          import androidx.appcompat.app.AppCompatActivity
-          import androidx.appcompat.widget.AppCompatButton
-
-          class LoginActivity : AppCompatActivity() {
-              private lateinit var tvEmail: TextView; private lateinit var tvStatus: TextView
-              private lateinit var boxCodigo: LinearLayout; private lateinit var etCodigo: EditText
-
-              override fun onCreate(s: Bundle?) {
-                  super.onCreate(s)
-                  val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setBackgroundColor(Color.parseColor("#060A12")); setPadding(56, 56, 56, 56) }
-                  root.addView(ImageView(this).apply {
-                      val idLogo = resources.getIdentifier("app_logo", "drawable", packageName)
-                      val idIcon = resources.getIdentifier("app_icon", "drawable", packageName)
-                      setImageResource(if (idLogo != 0) idLogo else if (idIcon != 0) idIcon else R.drawable.ic_car)
-                      layoutParams = LinearLayout.LayoutParams(280, 280).apply { bottomMargin = 16 }
-                  })
-                  root.addView(TextView(this).apply { text = "CORRIDA CERTA"; setTextColor(Color.parseColor("#00A2FF")); textSize = 24f; setTypeface(null, Typeface.BOLD_ITALIC) })
-                  tvStatus = TextView(this).apply { text = "Entre com sua Conta Google para ganhar 7 dias grátis."; setTextColor(Color.parseColor("#A0B4CC")); textSize = 13f; gravity = Gravity.CENTER; setPadding(0, 14, 0, 20) }
-                  root.addView(tvStatus)
-                  tvEmail = TextView(this).apply { setTextColor(Color.WHITE); textSize = 14f; setTypeface(null, Typeface.BOLD); setPadding(0, 0, 0, 16) }
-                  root.addView(tvEmail)
-                  root.addView(AppCompatButton(this).apply {
-                      text = "ENTRAR COM CONTA GOOGLE"; setBackgroundResource(R.drawable.bg_btn_blue); setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD)
-                      layoutParams = LinearLayout.LayoutParams(-1, 120).apply { bottomMargin = 20 }
-                      setOnClickListener { @Suppress("DEPRECATION") startActivityForResult(AccountManager.newChooseAccountIntent(null, null, arrayOf("com.google"), null, null, null, null), 701) }
-                  })
-                  boxCodigo = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
-                  etCodigo = EditText(this).apply { hint = "Digite o código (ex: M-261230-A1B2)"; setHintTextColor(Color.GRAY); setTextColor(Color.WHITE) }
-                  boxCodigo.addView(etCodigo)
-                  boxCodigo.addView(AppCompatButton(this).apply {
-                      text = "LIBERAR ACESSO COM CÓDIGO"; setBackgroundResource(R.drawable.bg_btn_blue); setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD)
-                      layoutParams = LinearLayout.LayoutParams(-1, 120).apply { topMargin = 12 }
-                      setOnClickListener {
-                          val email = RatoStorage.getEmail(this@LoginActivity)
-                          val msg = if (email.isNotBlank()) RatoStorage.ativarCodigo(this@LoginActivity, email, etCodigo.text.toString()) else ""
-                          if (msg.isNotBlank()) {
-                              Toast.makeText(this@LoginActivity, msg, Toast.LENGTH_LONG).show()
-                              startActivity(Intent(this@LoginActivity, MainActivity::class.java)); finish()
-                          } else Toast.makeText(this@LoginActivity, "Código inválido ou expirado.", Toast.LENGTH_LONG).show()
-                      }
-                  })
-                  root.addView(boxCodigo); setContentView(root); atualizarEstado()
-              }
-
-              private fun atualizarEstado() {
-                  val email = RatoStorage.getEmail(this)
-                  if (email.isNotBlank()) {
-                      tvEmail.text = "Conta: $email"
-                      if (RatoStorage.temAcessoLiberado(this)) { startActivity(Intent(this, MainActivity::class.java)); finish() }
-                      else { tvStatus.text = "Seu acesso expirou.\nDigite o código do seu plano (Mensal, Anual ou Vitalício):"; tvStatus.setTextColor(Color.parseColor("#FF5252")); boxCodigo.visibility = View.VISIBLE }
-                  }
-              }
-
-              @Deprecated("Deprecated in Java")
-              override fun onActivityResult(req: Int, res: Int, data: Intent?) {
-                  super.onActivityResult(req, res, data)
-                  if (req == 701 && res == Activity.RESULT_OK) { data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)?.trim()?.let { RatoStorage.registrarLoginGoogle(this, it); atualizarEstado() } }
               }
           }
           EOF
@@ -1158,14 +1084,9 @@ jobs:
                   return if (restMs <= 0L) 0 else ((restMs / 86400000L) + 1).toInt()
               }
 
-              fun temAcessoLiberado(context: Context): Boolean {
-                  val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
-                  if (getEmail(context).isBlank()) return false
-                  if (p.getBoolean("licenca_vip", false)) return true
-                  if (System.currentTimeMillis() < p.getLong("licenca_expira_ms", 0L)) return true
-                  val inicio = p.getLong("first_login_ms", 0L)
-                  return inicio > 0L && (System.currentTimeMillis() - inicio) < SETE_DIAS_MS
-              }
+              // Corrida Certa 10.0: aplicativo gratuito e sem cadastro, licença ou prazo.
+              // Mantido para compatibilidade com verificações internas já existentes.
+              fun temAcessoLiberado(context: Context): Boolean = true
 
               fun getEstadoJornada(context: Context): String = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).getString("jornada_estado", "PARADA") ?: "PARADA"
 
@@ -2507,7 +2428,7 @@ jobs:
                   instancia = this
                   overlayManager = OverlayManager.getInstance(this)
                   if (RatoStorage.isAppEncerrado(this)) { encerrarCompletamente(); return }
-                  salvarLog("Corrida Certa v9.4 (pré-busca de destino + Slim LED arredondado) conectado!")
+                  salvarLog("Corrida Certa v10.0 (pré-busca de destino + Slim LED arredondado) conectado!")
                   overlayManager.atualizarWidgetMeta(forcar = true)
                   overlayManager.atualizarBotaoRec()
                   iniciarGps()
@@ -4107,7 +4028,6 @@ jobs:
               override fun onCreate(s: Bundle?) {
                   super.onCreate(s)
                   RatoStorage.setAppEncerrado(this, false)
-                  if (!RatoStorage.temAcessoLiberado(this)) { startActivity(Intent(this, LoginActivity::class.java)); finish(); return }
                   setContentView(R.layout.activity_main)
                   om = OverlayManager.getInstance(this)
                   val prefs = getSharedPreferences("rato_prefs", MODE_PRIVATE)
@@ -4302,10 +4222,8 @@ jobs:
 
               override fun onResume() {
                   super.onResume()
-                  if (!RatoStorage.temAcessoLiberado(this)) { startActivity(Intent(this, LoginActivity::class.java)); finish(); return }
                   val prefs = getSharedPreferences("rato_prefs", MODE_PRIVATE)
-                  val plano = prefs.getString("plano_nome", "") ?: ""
-                  tvLicenca.text = if (plano.isNotEmpty()) "v8.8 • Plano $plano" else "v8.8 • Teste grátis: ${RatoStorage.diasRestantes(this)} dia(s)"
+                  tvLicenca.text = "v10.0 • Gratuito e livre"
                   etAtingido.setText(RatoStorage.formatMoeda(prefs.getFloat("atingido_dia", 0f).toDouble()))
                   findViewById<EditText>(R.id.etMetaDia).setText(RatoStorage.formatMoeda(prefs.getFloat("meta_dia", 500f).toDouble()))
                   tvLog.text = prefs.getString("ultimo_log", "Aguardando leitura...")
@@ -4323,5 +4241,5 @@ jobs:
       - name: Publicar APK no GitHub Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: CorridaCerta-v8.8-APK
+          name: CorridaCerta-v10.0-APK
           path: app/build/outputs/apk/debug/app-debug.apk
