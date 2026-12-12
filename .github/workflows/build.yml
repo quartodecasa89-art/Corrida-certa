@@ -262,7 +262,7 @@ jobs:
 
           cat << 'EOF' > app/src/main/res/layout/overlay_cam_menu.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical|end" android:layoutDirection="ltr">
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical|end">
               <LinearLayout android:id="@+id/subMenuCam" android:layout_width="wrap_content" android:layout_height="44dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_cam_bar" android:paddingStart="8dp" android:paddingEnd="8dp" android:layout_marginBottom="6dp" android:visibility="gone">
                   <ImageView android:id="@+id/btnSubMic" android:layout_width="34dp" android:layout_height="34dp" android:padding="5dp" android:src="@drawable/ic_mic" />
                   <ImageView android:id="@+id/btnSubRec" android:layout_width="34dp" android:layout_height="34dp" android:padding="5dp" android:src="@drawable/ic_cam_rec" />
@@ -472,11 +472,11 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <com.ratodriver.app.SlimLedCard xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/slimContainer"
-              android:layout_width="340dp"
+              android:layout_width="match_parent"
               android:layout_height="wrap_content"
               android:orientation="vertical"
-              android:paddingStart="20dp"
-              android:paddingEnd="20dp"
+              android:paddingStart="12dp"
+              android:paddingEnd="12dp"
               android:paddingTop="9dp"
               android:paddingBottom="10dp">
               <LinearLayout android:id="@+id/slimHeader" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center">
@@ -493,17 +493,15 @@ jobs:
               <LinearLayout android:id="@+id/slimBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="12dp">
                   <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                       <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="POR QUILÔMETRO" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" />
-                      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
-                      <TextView android:id="@+id/tvSlimKm" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0,00" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="29sp" android:includeFontPadding="false" />
-                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:text="/km" android:textColor="#FFFFFF" android:textStyle="italic" android:textSize="14sp" android:includeFontPadding="false" />
+                      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
+                      <TextView android:id="@+id/tvSlimKm" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="0,00/km" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="29sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="18sp" android:autoSizeMaxTextSize="29sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" />
                       </LinearLayout>
                   </LinearLayout>
                   <View android:layout_width="1.5dp" android:layout_height="24dp" android:background="#4DFFFFFF" />
                   <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                       <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="POR HORA" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" />
-                      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
-                      <TextView android:id="@+id/tvSlimHora" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0,00" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="29sp" android:includeFontPadding="false" />
-                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:text="/h" android:textColor="#FFFFFF" android:textStyle="italic" android:textSize="14sp" android:includeFontPadding="false" />
+                      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
+                      <TextView android:id="@+id/tvSlimHora" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="0,00/h" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="29sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="18sp" android:autoSizeMaxTextSize="29sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" />
                       </LinearLayout>
                   </LinearLayout>
 
@@ -728,15 +726,15 @@ jobs:
           import android.util.AttributeSet
           import android.view.animation.LinearInterpolator
           import android.widget.LinearLayout
-          
+
           class LedBorderLayout @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
               private var corPrincipal = Color.parseColor("#00A2FF")
               private var angulo = 0f
               private val rectF = RectF()
               private val matrixRotacao = Matrix()
               private val paintFundo = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.parseColor("#F2060A12") }
-              private val paintBordaBase = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 15f }
-              private val paintLed = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 21f; strokeCap = Paint.Cap.ROUND }
+              private val paintBordaBase = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 12f }
+              private val paintLed = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 18f; strokeCap = Paint.Cap.ROUND }
               private var animator: ValueAnimator? = null
               init { setWillNotDraw(false) }
               fun setCorLed(cor: Int) {
@@ -793,6 +791,9 @@ jobs:
               private var totalLed = 0
               private var fase = 0f
               private var animator: ValueAnimator? = null
+              // O semaforo continua sendo exibido pelos tres indicadores do cabecalho.
+              // A moldura animada foi desativada para manter o card translucido e limpo.
+              private var bordaLedAtiva = false
 
               private val pFundo = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.parseColor("#99050912") }
               private val pBorda = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.1f * dens; color = Color.parseColor("#33FFFFFF") }
@@ -858,8 +859,10 @@ jobs:
               }
 
               override fun onDraw(canvas: Canvas) {
-                  if (width == 0 || height == 0 || totalLed == 0) { super.onDraw(canvas); return }
+                  if (width == 0 || height == 0) { super.onDraw(canvas); return }
+                  // Fundo escuro translucido, sem contorno luminoso em volta do card.
                   canvas.drawPath(caminho, pFundo)
+                  if (!bordaLedAtiva || totalLed == 0) { super.onDraw(canvas); return }
                   canvas.drawPath(caminho, pBorda)
                   val meio = 2.6f * dens
                   for (i in 0 until totalLed) {
@@ -901,20 +904,20 @@ jobs:
           import java.util.Calendar
           import java.util.Date
           import java.util.Locale
-          
+
           data class StatusMeta(val meta: Double, val atingido: Double, val restMin: Int, val alvoHora: Double, val batida: Boolean, val estado: String)
-          
+
           object RatoStorage {
               private const val SETE_DIAS_MS = 7L * 24L * 60L * 60L * 1000L
-          
+
               fun formatMoeda(v: Double): String = String.format(Locale("pt", "BR"), "%.2f", v)
-          
+
               fun isAppEncerrado(context: Context): Boolean = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).getBoolean("app_encerrado", false)
-          
+
               fun setAppEncerrado(context: Context, v: Boolean) {
                   context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).edit().putBoolean("app_encerrado", v).apply()
               }
-          
+
               fun obterUltimaLocalizacao(context: Context): Pair<Double, Double>? {
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   var lat = p.getFloat("last_lat", 0f).toDouble()
@@ -940,30 +943,19 @@ jobs:
                   }
                   return if (lat != 0.0 && lng != 0.0) Pair(lat, lng) else null
               }
-          
+
               private fun verificarViradaDia(context: Context) {
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   val hojeIso = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
                   val diaSalvo = p.getString("ganho_dia_iso", "") ?: ""
-                  if (diaSalvo != hojeIso) {
-                      // Zera os indicadores diários sem apagar o histórico geral de corridas.
-                      val ed = p.edit()
-                          .putFloat("ganho_uber_dia", 0f)
-                          .putFloat("ganho_99_dia", 0f)
-                          .putFloat("atingido_dia", 0f)
-                          .putFloat("gastos_dia", 0f)
-                          .putFloat("km_rodados_jornada", 0f)
-                          .putString("gps_trajeto", "[]")
-                          .putString("jornada_corridas", "[]")
-                          .putLong("jornada_acumulado_ms", 0L)
-                          .putString("ganho_dia_iso", hojeIso)
-                      if (p.getString("jornada_estado", "PARADA") == "ATIVA") {
-                          ed.putLong("jornada_inicio_ms", System.currentTimeMillis())
-                      }
-                      ed.apply()
+                  if (diaSalvo.isNotEmpty() && diaSalvo != hojeIso) {
+                      p.edit().putFloat("ganho_uber_dia", 0f).putFloat("ganho_99_dia", 0f).putFloat("atingido_dia", 0f).putString("ganho_dia_iso", hojeIso).apply()
+                  } else if (diaSalvo.isEmpty()) {
+                      p.edit().putFloat("ganho_uber_dia", 0f).putFloat("ganho_99_dia", 0f)
+                          .putFloat("atingido_dia", 0f).putString("ganho_dia_iso", hojeIso).apply()
                   }
               }
-          
+
               fun atualizarGanhoPlataforma(context: Context, plataforma: String, valor: Double): Double {
                   verificarViradaDia(context)
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
@@ -982,7 +974,7 @@ jobs:
                   definirAtingido(context, total)
                   return total
               }
-          
+
               fun getCacheCoord(context: Context, end: String): Pair<Double, Double>? {
                   val key = end.trim().lowercase()
                   if (key.isEmpty()) return null
@@ -992,7 +984,7 @@ jobs:
                       Pair(arr.getDouble(0), arr.getDouble(1))
                   } catch (_: Exception) { null }
               }
-          
+
               fun salvarCacheCoord(context: Context, end: String, lat: Double, lng: Double) {
                   val key = end.trim().lowercase()
                   if (key.isEmpty()) return
@@ -1007,35 +999,35 @@ jobs:
                       p.edit().putString("geo_cache", obj.toString()).apply()
                   } catch (_: Exception) {}
               }
-          
+
               fun parseHHMMtoMin(s: String): Int {
                   val parts = s.trim().split(":")
                   return if (parts.size == 2) (parts[0].toIntOrNull() ?: 10) * 60 + (parts[1].toIntOrNull() ?: 0)
                   else ((s.replace(",", ".").toDoubleOrNull() ?: 10.0) * 60).toInt()
               }
-          
+
               fun formatMinToHHMM(totalMin: Int): String {
                   val m = totalMin.coerceAtLeast(0)
                   return String.format(Locale.US, "%02d:%02d", m / 60, m % 60)
               }
-          
+
               fun calcularCustoCombustivelPorKm(context: Context): Double {
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   val consumo = p.getFloat("consumo_kml", 12.0f).toDouble().coerceAtLeast(1.0)
                   val preco = p.getFloat("preco_comb", 5.80f).toDouble().coerceAtLeast(0.0)
                   return preco / consumo
               }
-          
+
               fun calcularCustoPorKm(context: Context): Double {
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   val extra = p.getFloat("custo_extra_km", 0.25f).toDouble().coerceAtLeast(0.0)
                   return calcularCustoCombustivelPorKm(context) + extra
               }
-          
+
               fun getKmRodadosJornada(context: Context): Double = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).getFloat("km_rodados_jornada", 0f).toDouble()
-          
+
               fun getCombustivelJornada(context: Context): Double = getKmRodadosJornada(context) * calcularCustoCombustivelPorKm(context)
-          
+
               fun getAlertaManutencao(context: Context): String {
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   val alvo = p.getFloat("manut_alvo_km", 0f)
@@ -1049,27 +1041,27 @@ jobs:
                       else -> ""
                   }
               }
-          
+
               fun somarGastoDia(context: Context, valor: Double) {
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   val atual = p.getFloat("gastos_dia", 0f).toDouble()
                   p.edit().putFloat("gastos_dia", (atual + valor).coerceAtLeast(0.0).toFloat()).apply()
               }
-          
+
               fun calcularHashCodigo(email: String, tipo: String, dataStr: String): String {
                   val s = "${email.trim().lowercase()}|$tipo|$dataStr|RATAO2026"
                   var h1 = 5381
                   for (ch in s) h1 = ((h1 shl 5) + h1) xor ch.code
                   return h1.toUInt().toString(16).uppercase().padStart(8, '0').take(4)
               }
-          
+
               fun ativarCodigo(context: Context, email: String, codigo: String): String {
                   val partes = codigo.trim().uppercase().split("-")
                   if (partes.size != 3) return ""
                   val (tipo, dataStr, hash) = partes
                   if (tipo !in listOf("M", "A", "V") || dataStr.length != 6) return ""
                   if (hash != calcularHashCodigo(email, tipo, dataStr)) return ""
-          
+
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   if (tipo == "V" && dataStr == "999999") {
                       p.edit().putBoolean("licenca_vip", true).putString("plano_nome", "Vitalício").apply()
@@ -1085,36 +1077,36 @@ jobs:
                   p.edit().putLong("licenca_expira_ms", cal.timeInMillis).putString("plano_nome", "$nome (até $fmt)").apply()
                   return "Plano $nome ativado até $fmt!"
               }
-          
+
               fun registrarLoginGoogle(context: Context, email: String) {
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   val ed = p.edit().putString("user_email", email.trim().lowercase())
                   if (p.getLong("first_login_ms", 0L) == 0L) ed.putLong("first_login_ms", System.currentTimeMillis())
                   ed.apply()
               }
-          
+
               fun getEmail(context: Context): String = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).getString("user_email", "") ?: ""
-          
+
               fun diasRestantes(context: Context): Int {
                   val inicio = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).getLong("first_login_ms", 0L)
                   if (inicio == 0L) return 0
                   val restMs = (inicio + SETE_DIAS_MS) - System.currentTimeMillis()
                   return if (restMs <= 0L) 0 else ((restMs / 86400000L) + 1).toInt()
               }
-          
+
               // Corrida Certa 10.0: aplicativo gratuito e sem cadastro, licença ou prazo.
               // Mantido para compatibilidade com verificações internas já existentes.
               fun temAcessoLiberado(context: Context): Boolean = true
-          
+
               fun getEstadoJornada(context: Context): String = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).getString("jornada_estado", "PARADA") ?: "PARADA"
-          
+
               fun iniciarJornada(context: Context) {
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   val hojeIso = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
                   p.edit().putString("jornada_estado", "ATIVA").putLong("jornada_inicio_ms", System.currentTimeMillis()).putLong("jornada_acumulado_ms", 0L).putFloat("atingido_dia", 0f).putFloat("ganho_uber_dia", 0f).putFloat("ganho_99_dia", 0f).putString("ganho_dia_iso", hojeIso).putFloat("gastos_dia", 0f).putFloat("km_rodados_jornada", 0f).putString("gps_trajeto", "[]").putString("jornada_corridas", "[]").apply()
                   atualizarCacheMeta(context)
               }
-          
+
               fun alternarPausaJornada(context: Context): String {
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   val st = getEstadoJornada(context)
@@ -1128,7 +1120,7 @@ jobs:
                   }
                   return st
               }
-          
+
               fun pararJornada(context: Context) {
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   if (getEstadoJornada(context) == "ATIVA") {
@@ -1138,28 +1130,28 @@ jobs:
                   p.edit().putString("jornada_estado", "PARADA").apply()
                   atualizarCacheMeta(context)
               }
-          
+
               fun atualizarCacheMeta(context: Context): StatusMeta {
                   verificarViradaDia(context)
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
-                  val meta = p.getFloat("meta_dia", 0f).toDouble().coerceAtLeast(0.0)
+                  val meta = p.getFloat("meta_dia", 500f).toDouble().coerceAtLeast(1.0)
                   val totalMin = parseHHMMtoMin(p.getString("horas_dia_hhmm", "10:00") ?: "10:00").coerceAtLeast(30)
                   val atingido = p.getFloat("atingido_dia", 0f).toDouble().coerceAtLeast(0.0)
                   val estado = getEstadoJornada(context)
                   var decorridoMs = p.getLong("jornada_acumulado_ms", 0L)
                   if (estado == "ATIVA") decorridoMs += (System.currentTimeMillis() - p.getLong("jornada_inicio_ms", System.currentTimeMillis())).coerceAtLeast(0L)
                   val restMin = (totalMin - (decorridoMs / 60000L).toInt()).coerceAtLeast(15)
-                  val batida = meta > 0.0 && atingido > 0.0 && atingido >= meta
-                  val alvoH = if (meta <= 0.0 || batida) 0.0 else ((meta - atingido).coerceAtLeast(0.0) / (restMin / 60.0))
+                  val batida = atingido > 0.0 && atingido >= meta
+                  val alvoH = if (batida) 0.0 else ((meta - atingido) / (restMin / 60.0))
                   p.edit().putFloat("alvo_hora_cache", alvoH.toFloat()).apply()
                   return StatusMeta(meta, atingido, restMin, alvoH, batida, estado)
               }
-          
+
               fun obterAlvoHoraEstavel(context: Context): Double {
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   return if (p.contains("alvo_hora_cache")) p.getFloat("alvo_hora_cache", 50f).toDouble() else atualizarCacheMeta(context).alvoHora
               }
-          
+
               fun definirAtingido(context: Context, valor: Double) {
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   val limpo = valor.coerceAtLeast(0.0)
@@ -1173,7 +1165,7 @@ jobs:
                   ed.apply()
                   atualizarCacheMeta(context)
               }
-          
+
               fun somarAtingido(context: Context, delta: Double, plataforma: String = "") {
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   if (plataforma.equals("99", true)) {
@@ -1186,7 +1178,7 @@ jobs:
                       definirAtingido(context, p.getFloat("atingido_dia", 0f).toDouble() + delta)
                   }
               }
-          
+
               fun salvarPontoGps(context: Context, lat: Double, lng: Double) {
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   val prevLat = p.getFloat("last_lat", 0f).toDouble()
@@ -1208,7 +1200,7 @@ jobs:
                   }
                   ed.apply()
               }
-          
+
               fun salvarCorridaHistorico(context: Context, d: DadosCorrida) {
                   val prefs = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   val lat = prefs.getFloat("last_lat", 0f).toDouble()
@@ -1234,7 +1226,7 @@ jobs:
                   }
                   ed.apply()
               }
-          
+
               fun verificarBloqueioTexto(context: Context, origem: String, destino: String): String {
                   val raw = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).getString("bloqueios_texto", "") ?: ""
                   for (t in raw.split(",", "\n").map { it.trim() }.filter { it.length >= 2 }) {
@@ -1243,7 +1235,7 @@ jobs:
                   }
                   return ""
               }
-          
+
               private fun pontoNoPoligono(lat: Double, lng: Double, pts: JSONArray): Boolean {
                   var dentro = false; var j = pts.length() - 1
                   for (i in 0 until pts.length()) {
@@ -1254,7 +1246,7 @@ jobs:
                   }
                   return dentro
               }
-          
+
               fun verificarBloqueioZona(context: Context, lat: Double, lng: Double, tipo: String): String {
                   val zonas = JSONArray(context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).getString("zonas_bloqueadas", "[]"))
                   val dist = FloatArray(1)
@@ -2018,12 +2010,13 @@ jobs:
                       val prefs = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                       val ptBr = Locale("pt", "BR")
                       val dm = context.resources.displayMetrics
-                      val larguraDp = 340
+                      // O card ocupa quase toda a largura disponivel, com margem lateral.
+                      val larguraDp = minOf(400, (dm.widthPixels / dm.density).toInt() - 16).coerceAtLeast(280)
                       val larguraPx = (larguraDp * dm.density).toInt()
 
                       val view = LayoutInflater.from(context).inflate(R.layout.overlay_card_slim, null)
                       val container = view.findViewById<SlimLedCard>(R.id.slimContainer)
-                      container.setCorSemaforo(corLed, animar = true)   // LEDs = semaforo da corrida
+                      container.setCorSemaforo(corLed, animar = false)  // semaforo no cabecalho; sem moldura LED
 
                       val tvApp = view.findViewById<TextView>(R.id.tvSlimApp)
                       tvApp.text = if (dados.categoria.isNotBlank()) dados.appOrigem.uppercase() + " • " + dados.categoria else dados.appOrigem.uppercase()
@@ -2040,8 +2033,8 @@ jobs:
                       val tvHora = view.findViewById<TextView>(R.id.tvSlimHora)
                       val tvLucro = view.findViewById<TextView>(R.id.tvSlimLucro)
                       tvLucro.visibility = View.GONE
-                      tvKm.text = String.format(ptBr, "%.2f", dados.reaisPorKm)
-                      tvHora.text = if (dados.reaisPorHora > 0.0) String.format(ptBr, "%.2f", dados.reaisPorHora) else "--"
+                      tvKm.text = String.format(ptBr, "%.2f/km", dados.reaisPorKm)
+                      tvHora.text = if (dados.reaisPorHora > 0.0) String.format(ptBr, "%.2f/h", dados.reaisPorHora) else "--/h"
                       tvKm.setTextColor(kmCor); tvHora.setTextColor(horaCor); tvLucro.setTextColor(lucroCor)
 
                       // os tres pontinhos do topo acendem o estado atual do semaforo
@@ -2423,7 +2416,7 @@ jobs:
                           ocrEmAndamento = false
                       }
                       val pkgAtual = rootInActiveWindow?.packageName?.toString()
-                      if (!pkgAtual.isNullOrBlank() && pkgAtual != packageName && !pkgAtual.contains("systemui")) {
+                      if (!pkgAtual.isNullOrBlank() && pkgAtual != packageName && !ehPacoteAuxiliar(pkgAtual)) {
                           ultimoPacote = pkgAtual
                           overlayManager.definirSuspensoPorBanco(ehAppBanco(pkgAtual))
                       }
@@ -2555,18 +2548,51 @@ jobs:
                   return false
               }
 
+              private fun ehPacoteAuxiliar(p: String): Boolean {
+                  val low = p.lowercase(Locale.ROOT)
+                  return low.contains("systemui") || low.contains("inputmethod") ||
+                      low.contains("keyboard") || low.contains("gboard") ||
+                      low.contains("latinime") || low.contains(".ime")
+              }
+
               private fun ehAppBanco(p: String): Boolean {
-                  val low = p.lowercase()
-                  if (low.isBlank() || low == packageName || low.contains("systemui")) return false
-                  return low.contains("nubank") || low.contains("itau") || low.contains("itaú") ||
-                      low.contains("bradesco") || low.contains("caixa") || low.contains("bb.com") ||
-                      low.contains("banco do brasil") || low.contains("bancointer") || low.contains("inter") ||
-                      low.contains("mercadopago") || low.contains("picpay") || low.contains("c6bank") ||
-                      low.contains("santander") || low.contains("neon") || low.contains("original") ||
-                      low.contains("pagseguro") || low.contains("pagbank") || low.contains("bancopan") ||
-                      low.contains("safra") || low.contains("btg") || low.contains("sicoob") ||
-                      low.contains("sicredi") || low.contains("stone") || low.contains("ton") ||
-                      low.contains("willbank") || low.contains("recargapay") || low.contains("99pay")
+                  val low = p.trim().lowercase(Locale.ROOT)
+                  if (low.isBlank() || low == packageName.lowercase(Locale.ROOT) ||
+                      ehPacoteAuxiliar(low) || low.contains("launcher")) return false
+
+                  // Identificadores de pacote usados por bancos e carteiras digitais no Brasil.
+                  // A lista e complementada por nomes comerciais para cobrir variantes de versao.
+                  val pacotesBancarios = setOf(
+                      "com.nu.production", "com.nubank",
+                      "com.itau", "com.itau.investimentos",
+                      "com.bradesco", "br.gov.caixa", "br.gov.caixa.tem",
+                      "br.com.bb.android", "br.com.bb", "br.com.intermedium",
+                      "com.intermedium", "com.mercadopago.wallet", "com.mercadopago",
+                      "com.picpay",
+                      "com.c6bank.app", "com.santander.app", "br.com.neon", "com.neon",
+                      "br.com.uol.ps.myaccount", "com.pagbank", "com.bancopan",
+                      "br.com.original", "br.com.safra", "br.com.btgpactual",
+                      "com.btgpactual", "br.com.sicoob", "com.sicoob",
+                      "br.com.sicredi", "com.sicredi", "com.stone", "com.ton", "com.willbank",
+                      "com.recargapay", "com.pagbank", "com.99pay",
+                      "com.bmg", "com.digio", "com.next", "com.banrisul"
+                  )
+                  if (low in pacotesBancarios) return true
+
+                  val marcas = listOf(
+                      "nubank", "nu.production", "itau", "itaú", "bradesco",
+                      "caixa", "bancodobrasil", "bb.android", "intermedium",
+                      "mercadopago", "picpay", "c6bank", "santander", "neon",
+                      "pagseguro", "pagbank", "bancopan", "original", "safra",
+                      "btgpactual", "sicoob", "sicredi", "stone", "willbank",
+                      "recargapay", "99pay", "digio", "banrisul"
+                  )
+                  if (marcas.any { low.contains(it) }) return true
+
+                  // "inter" e "ton" so sao aceitos como segmentos do identificador,
+                  // evitando suspender apps sem relacao com banco por coincidencia de texto.
+                  return Regex("(^|[._])inter([._]|$)").containsMatchIn(low) ||
+                      Regex("(^|[._])ton([._]|$)").containsMatchIn(low)
               }
 
               private fun ehAppCorrida(p: String) = p.lowercase().let { it.contains("uber") || it.contains("99") || it.contains("didi") || it.contains("taxis") }
@@ -2617,7 +2643,7 @@ jobs:
                   ultimoEventoProcMs = agoraEv
                   if (RatoStorage.isAppEncerrado(this) || !RatoStorage.temAcessoLiberado(this)) return
                   val pkgEv = event?.packageName?.toString() ?: ""
-                  if (pkgEv.isNotEmpty() && pkgEv != packageName && !pkgEv.contains("systemui")) {
+                  if (pkgEv.isNotEmpty() && pkgEv != packageName && !ehPacoteAuxiliar(pkgEv)) {
                       ultimoPacote = pkgEv
                       overlayManager.definirSuspensoPorBanco(ehAppBanco(pkgEv))
                   }
@@ -3697,15 +3723,13 @@ jobs:
           cat << 'EOF' > app/src/main/java/com/ratodriver/app/RelatorioActivity.kt
           package com.ratodriver.app
           import android.annotation.SuppressLint
-          import android.content.Context
           import android.os.Bundle
           import android.webkit.JavascriptInterface
           import android.webkit.WebView
           import android.webkit.WebViewClient
-          import android.widget.Toast
           import androidx.appcompat.app.AppCompatActivity
           import java.util.Locale
-          
+
           class RelatorioActivity : AppCompatActivity() {
               @SuppressLint("SetJavaScriptEnabled")
               override fun onCreate(s: Bundle?) {
@@ -3725,8 +3749,6 @@ jobs:
                   }, "RelatorioBridge")
                   setContentView(wv)
                   val prefs = getSharedPreferences("rato_prefs", MODE_PRIVATE)
-                  // Garante que o relatório nunca reutilize métricas do dia anterior.
-                  RatoStorage.atualizarCacheMeta(this)
                   val trajeto = prefs.getString("gps_trajeto", "[]") ?: "[]"
                   val hojeIsoRelatorio = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
                   val historicoHoje = org.json.JSONArray(prefs.getString("historico_corridas", "[]") ?: "[]")
@@ -3736,18 +3758,14 @@ jobs:
                       if (corrida.optString("status") == "Feita" && corrida.optString("dia_iso") == hojeIsoRelatorio) corridasConcluidasHoje.put(corrida)
                   }
                   val corridas = corridasConcluidasHoje.toString()
-                  // O faturamento por aplicativo vem dos totais diários lidos em cada plataforma,
-                  // e não da soma das ofertas que apenas apareceram na tela.
-                  val uberTotal = prefs.getFloat("ganho_uber_dia", 0f).toDouble().coerceAtLeast(0.0)
-                  val n99Total = prefs.getFloat("ganho_99_dia", 0f).toDouble().coerceAtLeast(0.0)
-                  val bruto = uberTotal + n99Total
+                  val bruto = prefs.getFloat("atingido_dia", 0f).toDouble()
                   val gastosMan = prefs.getFloat("gastos_dia", 0f).toDouble()
                   val kmRod = RatoStorage.getKmRodadosJornada(this)
                   val comb = RatoStorage.getCombustivelJornada(this)
                   val custoKm = RatoStorage.calcularCustoPorKm(this)
                   val custoTotal = (kmRod * custoKm) + gastosMan
                   val liquido = bruto - custoTotal
-          
+
                   var acumMs = prefs.getLong("jornada_acumulado_ms", 0L)
                   if (RatoStorage.getEstadoJornada(this) == "ATIVA") {
                       acumMs += (System.currentTimeMillis() - prefs.getLong("jornada_inicio_ms", System.currentTimeMillis())).coerceAtLeast(0L)
@@ -3759,7 +3777,7 @@ jobs:
                   val lucroHora = liquido / horasTrab
                   val lucroKm = if (kmRod > 0.1) liquido / kmRod else 0.0
                   val tempoFormatado = RatoStorage.formatMinToHHMM((acumMs / 60_000L).toInt()).replace(":", "h ") + "m"
-          
+
                   val ptBr = Locale("pt", "BR")
                   val sBruto = String.format(ptBr, "R$ %.2f", bruto)
                   val sGastos = String.format(ptBr, "R$ %.2f", custoTotal)
@@ -3771,7 +3789,7 @@ jobs:
                   val sCustoKm = String.format(ptBr, "R$ %.2f/km", custoKm)
                   val sLucroH = String.format(ptBr, "R$ %.2f/h", lucroHora)
                   val sLucroKm = String.format(ptBr, "R$ %.2f/km", lucroKm)
-          
+
                   val html = """
                     <!DOCTYPE html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'>
                     <link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/>
@@ -3831,24 +3849,20 @@ jobs:
                       if(traj.length>1){ var pl=L.polyline(traj,{color:'#00A2FF',weight:4}).addTo(m); m.fitBounds(pl.getBounds()); }
                       cor.forEach(c=>{ if(c.lat&&c.lng){ L.circleMarker([c.lat,c.lng],{radius:6,color:c.rkm>=2?'#00A2FF':'#FF1744',fillOpacity:0.8}).bindPopup('R$ '+c.rkm.toFixed(2).replace('.',',')+'/km').addTo(m); }});
                       document.getElementById('qtdCorridas').innerText='Quantidade de corridas: '+cor.length;
-                      var somaApps={Uber:$uberTotal,'99':$n99Total};
-                      var totalApps=somaApps.Uber+somaApps['99'];
-                      if(totalApps>0){
-                        document.getElementById('apps').innerHTML=Object.keys(somaApps).filter(k=>somaApps[k]>0).map(k=>{
-                          var pct=((somaApps[k]/totalApps)*100).toFixed(1).replace('.',',');
-                          return '<div class=bar-row><div class=bar-lbl>'+k+'</div><div class=bar-fill style=width:'+Math.max(20,Math.round((somaApps[k]/totalApps)*140))+'px></div><div><b>R$ '+somaApps[k].toFixed(2).replace('.',',')+'</b> ('+pct+'%)</div></div>';
-                        }).join('');
-                      } else {
-                        document.getElementById('apps').innerText='Nenhum faturamento diário identificado nos aplicativos.';
-                      }
                       if(cor.length>0){
-                        // Somente corridas concluídas de hoje e com dados de km/tempo válidos.
-                        var validas=cor.filter(c=>(c.km||0)>0 && (c.min||0)>0 && (c.rkm||0)>0 && (c.rhora||0)>0);
-                        var ord=[...validas].sort((a,b)=>b.rkm-a.rkm);
-                        document.getElementById('melhores').innerHTML=ord.length ? ord.slice(0,3).map(c=>'<div class=ok><b>R$ '+c.rkm.toFixed(2).replace('.',',')+'/km | R$ '+c.rhora.toFixed(2).replace('.',',')+'/h</b> - '+(c.origem||c.destino||'Local não identificado')+'</div>').join('<hr style=border-color:#1A2639>') : 'Sem corridas concluídas com dados válidos hoje.';
-                        document.getElementById('piores').innerHTML=ord.length ? ord.slice(-3).reverse().map(c=>'<div class=bad><b>R$ '+c.rkm.toFixed(2).replace('.',',')+'/km | R$ '+c.rhora.toFixed(2).replace('.',',')+'/h</b> - '+(c.origem||c.destino||'Local não identificado')+'</div>').join('<hr style=border-color:#1A2639>') : 'Sem corridas concluídas com dados válidos hoje.';
+                        var somaApps={Uber:0,'99':0,App:0}, totalApps=0;
+                        cor.forEach(c=>{ var a=c.app||'App'; if(!somaApps[a])somaApps[a]=0; var v=c.valor||0; somaApps[a]+=v; totalApps+=v; });
+                        if(totalApps>0){
+                          document.getElementById('apps').innerHTML=Object.keys(somaApps).filter(k=>somaApps[k]>0).map(k=>{
+                            var pct=((somaApps[k]/totalApps)*100).toFixed(1).replace('.',',');
+                            return '<div class=bar-row><div class=bar-lbl>'+k+'</div><div class=bar-fill style=width:'+Math.max(20,Math.round((somaApps[k]/totalApps)*140))+'px></div><div><b>R$ '+somaApps[k].toFixed(2).replace('.',',')+'</b> ('+pct+'%)</div></div>';
+                          }).join('');
+                        }
+                        var ord=[...cor].sort((a,b)=>b.rkm-a.rkm);
+                        document.getElementById('melhores').innerHTML=ord.slice(0,3).map(c=>'<div class=ok><b>R$ '+c.rkm.toFixed(2).replace('.',',')+'/km | R$ '+c.rhora.toFixed(2).replace('.',',')+'/h</b> - '+(c.origem||c.destino)+'</div>').join('<hr style=border-color:#1A2639>');
+                        document.getElementById('piores').innerHTML=ord.slice(-3).reverse().map(c=>'<div class=bad><b>R$ '+c.rkm.toFixed(2).replace('.',',')+'/km | R$ '+c.rhora.toFixed(2).replace('.',',')+'/h</b> - '+(c.origem||c.destino)+'</div>').join('<hr style=border-color:#1A2639>');
                         var porHora={};
-                        validas.forEach(c=>{ var h=c.hora||0; if(!porHora[h])porHora[h]=[]; porHora[h].push(c.rhora); });
+                        cor.forEach(c=>{ var h=c.hora||0; if(!porHora[h])porHora[h]=[]; porHora[h].push(c.rhora); });
                         var maxH=1; var medias=Object.keys(porHora).sort((a,b)=>a-b).map(h=>{ var avg=porHora[h].reduce((s,v)=>s+v,0)/porHora[h].length; if(avg>maxH)maxH=avg; return {h:h,avg:avg}; });
                         document.getElementById('grafico').innerHTML=medias.map(x=>'<div class=bar-row><div class=bar-lbl>'+String(x.h).padStart(2,'0')+'h</div><div class=bar-fill style=width:'+Math.round((x.avg/maxH)*180)+'px></div><div>R$ '+x.avg.toFixed(2).replace('.',',')+'/h</div></div>').join('');
                       }
@@ -4086,43 +4100,42 @@ jobs:
           import android.provider.Settings
           import android.speech.RecognizerIntent
           import android.text.InputType
-          import android.view.View
           import android.widget.*
           import androidx.appcompat.app.AppCompatActivity
           import androidx.core.app.ActivityCompat
           import java.util.Locale
-          
+
           class MainActivity : AppCompatActivity() {
               private lateinit var om: OverlayManager
               private lateinit var tvLog: TextView; private lateinit var tvLicenca: TextView
               private lateinit var tvJornada: TextView; private lateinit var tvManut: TextView
               private lateinit var etAtingido: EditText; private lateinit var etCustoExtra: EditText; private lateinit var etKmVerde: EditText
               private lateinit var btnIniciar: Button; private lateinit var btnPausar: Button; private lateinit var boxControles: LinearLayout
-          
+
               override fun onCreate(s: Bundle?) {
                   super.onCreate(s)
                   RatoStorage.setAppEncerrado(this, false)
                   setContentView(R.layout.activity_main)
                   om = OverlayManager.getInstance(this)
                   val prefs = getSharedPreferences("rato_prefs", MODE_PRIVATE)
-          
+
                   val ivLogo = findViewById<ImageView>(R.id.ivHeaderLogo)
                   val iconId = resources.getIdentifier("app_icon", "drawable", packageName)
                   ivLogo.setImageResource(if (iconId != 0) iconId else R.drawable.ic_car)
-          
+
                   tvLicenca = findViewById(R.id.tvStatusLicenca); tvJornada = findViewById(R.id.tvStatusJornada)
                   tvManut = findViewById(R.id.tvStatusManut); tvLog = findViewById(R.id.tvDebugLog)
                   val etMeta = findViewById<EditText>(R.id.etMetaDia); val etHoras = findViewById<EditText>(R.id.etHorasDia); etAtingido = findViewById(R.id.etAtingidoDia)
                   val cbMetaTela = findViewById<CheckBox>(R.id.cbMostrarMetaTela); val cbMetaDin = findViewById<CheckBox>(R.id.cbUsarMetaDinamica)
                   btnIniciar = findViewById(R.id.btnIniciarJornada); btnPausar = findViewById(R.id.btnPausarJornada); boxControles = findViewById(R.id.boxControlesJornada)
-          
+
                   val etConsumo = findViewById<EditText>(R.id.etConsumo); val etPrecoComb = findViewById<EditText>(R.id.etPrecoComb); etCustoExtra = findViewById(R.id.etCustoExtra)
                   val cbVoz = findViewById<CheckBox>(R.id.cbAlertaVoz); val etNotaMin = findViewById<EditText>(R.id.etNotaMin)
-          
+
                   val cbRec = findViewById<CheckBox>(R.id.cbMostrarRec); val cbAudio = findViewById<CheckBox>(R.id.cbCamAudio); val cbLoop = findViewById<CheckBox>(R.id.cbCamLoop)
                   val rgLente = findViewById<RadioGroup>(R.id.rgCamLente); val rgRes = findViewById<RadioGroup>(R.id.rgCamRes)
                   val etPanico = findViewById<EditText>(R.id.etPanicoContato)
-          
+
                   val rgModo = findViewById<RadioGroup>(R.id.rgModoExibicao)
                   val cbSugNeg = findViewById<CheckBox>(R.id.cbSugestaoNegocia)
                   val cbCardSlim = findViewById<CheckBox>(R.id.cbCardSlim)
@@ -4131,23 +4144,23 @@ jobs:
                   cbCardSlim.visibility = View.GONE
                   etKmVerde = findViewById(R.id.etKmVerde); val etKmA = findViewById<EditText>(R.id.etKmAmarelo); val etHV = findViewById<EditText>(R.id.etHoraVerde)
                   val etT = findViewById<EditText>(R.id.etTempoCard); val etCid = findViewById<EditText>(R.id.etCidadePadrao); val etBloq = findViewById<EditText>(R.id.etBloqueiosTexto)
-          
+
                   etMeta.setText(prefs.getFloat("meta_dia", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
                   etHoras.setText(prefs.getString("horas_dia_hhmm", "")?.takeIf { RatoStorage.parseHHMMtoMin(it) > 0 } ?: "")
                   etAtingido.setText(prefs.getFloat("atingido_dia", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
                   cbMetaTela.isChecked = prefs.getBoolean("mostrar_meta_tela", false); cbMetaDin.isChecked = prefs.getBoolean("usar_meta_dinamica", false)
-          
+
                   etConsumo.setText(prefs.getFloat("consumo_kml", 0f).takeIf { it > 0f }?.let { String.format(Locale("pt", "BR"), "%.1f", it) } ?: "")
                   etPrecoComb.setText(prefs.getFloat("preco_comb", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
                   etCustoExtra.setText(prefs.getFloat("custo_extra_km", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
                   cbVoz.isChecked = prefs.getBoolean("alerta_voz", true)
                   etNotaMin.setText(prefs.getFloat("nota_minima", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
-          
+
                   cbRec.isChecked = prefs.getBoolean("mostrar_rec", false); cbAudio.isChecked = prefs.getBoolean("cam_audio", true); cbLoop.isChecked = prefs.getBoolean("cam_loop", true)
                   rgLente.check(if (prefs.getBoolean("cam_frontal", true)) R.id.rbCamFrontal else R.id.rbCamTraseira)
                   when (prefs.getInt("cam_res", 1)) { 0 -> rgRes.check(R.id.rbRes480); 2 -> rgRes.check(R.id.rbRes1080); else -> rgRes.check(R.id.rbRes720) }
                   etPanico.setText(prefs.getString("panico_contato", ""))
-          
+
                   rgModo.check(if (prefs.getBoolean("modo_somente_mapa", false)) R.id.rbModoMapa else R.id.rbModoCard)
                   cbSugNeg.isChecked = prefs.getBoolean("sugestao_negocia", true)
                   cbCardSlim.isChecked = prefs.getBoolean("card_slim", true)
@@ -4157,7 +4170,7 @@ jobs:
                   etHV.setText(RatoStorage.formatMoeda(prefs.getFloat("hora_verde", 50.0f).toDouble()))
                   etT.setText(prefs.getInt("tempo_card", 15).toString()); etCid.setText(prefs.getString("cidade_padrao", "Salvador, BA"))
                   etBloq.setText(prefs.getString("bloqueios_texto", "supermercado, atacado, assai"))
-          
+
                   findViewById<Button>(R.id.btnHistorico).setOnClickListener { startActivity(Intent(this, HistoricoActivity::class.java)) }
                   findViewById<Button>(R.id.btnMapaBloqueio).setOnClickListener { startActivity(Intent(this, MapaBloqueioActivity::class.java)) }
                   findViewById<Button>(R.id.btnRelatorio).setOnClickListener { startActivity(Intent(this, RelatorioActivity::class.java)) }
@@ -4172,7 +4185,7 @@ jobs:
                   findViewById<Button>(R.id.btnPermissaoCamGps).setOnClickListener {
                       ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO, Manifest.permission.ACCESS_FINE_LOCATION), 901)
                   }
-          
+
                   findViewById<Button>(R.id.btnLancarGasto).setOnClickListener {
                       val et = EditText(this).apply { hint = "Valor do gasto (ex: 50,00)"; inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL }
                       AlertDialog.Builder(this).setTitle("Lançar Gasto do Dia").setView(et)
@@ -4181,14 +4194,14 @@ jobs:
                               if (v > 0) { RatoStorage.somarGastoDia(this, v); om.atualizarWidgetMeta(forcar = true); Toast.makeText(this, "Gasto de R$ ${RatoStorage.formatMoeda(v)} lançado!", Toast.LENGTH_SHORT).show() }
                           }.setNegativeButton("Cancelar", null).show()
                   }
-          
+
                   findViewById<Button>(R.id.btnGastoVoz).setOnClickListener {
                       try {
                           val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply { putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM); putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR"); putExtra(RecognizerIntent.EXTRA_PROMPT, "Diga: 40 reais de gasolina") }
                           @Suppress("DEPRECATION") startActivityForResult(i, 802)
                       } catch (_: Exception) { Toast.makeText(this, "Reconhecimento de voz indisponível", Toast.LENGTH_SHORT).show() }
                   }
-          
+
                   findViewById<Button>(R.id.btnCalcTarifa).setOnClickListener {
                       val custoComb = RatoStorage.calcularCustoCombustivelPorKm(this)
                       val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(40, 20, 40, 10) }
@@ -4206,7 +4219,7 @@ jobs:
                               Toast.makeText(this, "Tarifa Verde ajustada para R$ ${RatoStorage.formatMoeda(tarifaMin)}/km!", Toast.LENGTH_LONG).show()
                           }.setNegativeButton("Cancelar", null).show()
                   }
-          
+
                   findViewById<Button>(R.id.btnManutencao).setOnClickListener {
                       val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(40, 20, 40, 10) }
                       val odoAtual = prefs.getFloat("odometro_atual", 0f)
@@ -4220,7 +4233,7 @@ jobs:
                               atualizarBotoesJornada(); om.atualizarWidgetMeta(forcar = true)
                           }.setNegativeButton("Cancelar", null).show()
                   }
-          
+
                   fun salvarTudo(avisar: Boolean) {
                       val tam = 3
                       val res = when (rgRes.checkedRadioButtonId) { R.id.rbRes480 -> 0; R.id.rbRes1080 -> 2; else -> 1 }
@@ -4252,7 +4265,7 @@ jobs:
                       om.atualizarWidgetMeta(forcar = true); om.atualizarBotaoRec(); atualizarBotoesJornada()
                       if (avisar) Toast.makeText(this, "Configurações salvas!", Toast.LENGTH_SHORT).show()
                   }
-          
+
                   btnIniciar.setOnClickListener { salvarTudo(false); RatoStorage.iniciarJornada(this); etAtingido.setText("0,00"); om.atualizarWidgetMeta(forcar = true); atualizarBotoesJornada() }
                   btnPausar.setOnClickListener { RatoStorage.alternarPausaJornada(this); om.atualizarWidgetMeta(forcar = true); atualizarBotoesJornada() }
                   findViewById<Button>(R.id.btnPararJornada).setOnClickListener { RatoStorage.pararJornada(this); om.atualizarWidgetMeta(forcar = true); atualizarBotoesJornada() }
@@ -4271,7 +4284,7 @@ jobs:
                       finishAffinity()
                   }
               }
-          
+
               @Deprecated("Deprecated in Java")
               override fun onActivityResult(req: Int, res: Int, data: Intent?) {
                   super.onActivityResult(req, res, data)
@@ -4281,7 +4294,7 @@ jobs:
                       if (valGasto > 0) { RatoStorage.somarGastoDia(this, valGasto); om.atualizarWidgetMeta(forcar = true); Toast.makeText(this, "Gasto por voz: R$ ${RatoStorage.formatMoeda(valGasto)} ($falado)", Toast.LENGTH_LONG).show() }
                   }
               }
-          
+
               private fun atualizarBotoesJornada() {
                   val st = RatoStorage.atualizarCacheMeta(this); val ptBr = Locale("pt", "BR"); val hhmm = RatoStorage.formatMinToHHMM(st.restMin)
                   val kmRod = RatoStorage.getKmRodadosJornada(this)
@@ -4295,17 +4308,13 @@ jobs:
                   if (manutMsg.isNotBlank()) { tvManut.text = manutMsg; tvManut.setTextColor(Color.parseColor("#FF1744")) }
                   else { tvManut.text = "Hodômetro: ${odo} km"; tvManut.setTextColor(Color.parseColor("#A0B4CC")) }
               }
-          
+
               override fun onResume() {
                   super.onResume()
                   val prefs = getSharedPreferences("rato_prefs", MODE_PRIVATE)
                   tvLicenca.text = "v10.0 • Gratuito e livre"
-                  val atingidoHoje = prefs.getFloat("atingido_dia", 0f)
-                  etAtingido.setText(if (atingidoHoje > 0f) RatoStorage.formatMoeda(atingidoHoje.toDouble()) else "")
-                  val metaConfigurada = prefs.getFloat("meta_dia", 0f)
-                  findViewById<EditText>(R.id.etMetaDia).setText(
-                      if (metaConfigurada > 0f) RatoStorage.formatMoeda(metaConfigurada.toDouble()) else ""
-                  )
+                  etAtingido.setText(RatoStorage.formatMoeda(prefs.getFloat("atingido_dia", 0f).toDouble()))
+                  findViewById<EditText>(R.id.etMetaDia).setText(RatoStorage.formatMoeda(prefs.getFloat("meta_dia", 500f).toDouble()))
                   tvLog.text = prefs.getString("ultimo_log", "Aguardando leitura...")
                   atualizarBotoesJornada(); om.atualizarWidgetMeta(forcar = true); om.atualizarBotaoRec()
               }
