@@ -16,7 +16,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Criar projeto Corrida Certa v10.0 - Acesso livre
+      - name: Criar projeto Corrida Certa v10.2 - Acesso livre
         run: |
           mkdir -p app/src/main/java/com/ratodriver/app app/src/main/res/layout app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/values app/src/main/res/xml
 
@@ -3678,7 +3678,9 @@ jobs:
           cat << 'EOF' > app/src/main/java/com/ratodriver/app/RelatorioActivity.kt
           package com.ratodriver.app
           import android.annotation.SuppressLint
+          import android.content.Context
           import android.os.Bundle
+          import android.widget.Toast
           import android.webkit.JavascriptInterface
           import android.webkit.WebView
           import android.webkit.WebViewClient
@@ -4055,6 +4057,7 @@ jobs:
           import android.provider.Settings
           import android.speech.RecognizerIntent
           import android.text.InputType
+          import android.view.View
           import android.widget.*
           import androidx.appcompat.app.AppCompatActivity
           import androidx.core.app.ActivityCompat
@@ -4285,5 +4288,5 @@ jobs:
       - name: Publicar APK no GitHub Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: CorridaCerta-v10.1-APK
+          name: CorridaCerta-v10.2-APK
           path: app/build/outputs/apk/debug/app-debug.apk
