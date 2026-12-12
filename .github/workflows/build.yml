@@ -262,7 +262,7 @@ jobs:
 
           cat << 'EOF' > app/src/main/res/layout/overlay_cam_menu.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="bottom|start">
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical|end">
               <LinearLayout android:id="@+id/subMenuCam" android:layout_width="wrap_content" android:layout_height="44dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_cam_bar" android:paddingStart="8dp" android:paddingEnd="8dp" android:layout_marginBottom="6dp" android:visibility="gone">
                   <ImageView android:id="@+id/btnSubMic" android:layout_width="34dp" android:layout_height="34dp" android:padding="5dp" android:src="@drawable/ic_mic" />
                   <ImageView android:id="@+id/btnSubRec" android:layout_width="34dp" android:layout_height="34dp" android:padding="5dp" android:src="@drawable/ic_cam_rec" />
@@ -472,37 +472,43 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <com.ratodriver.app.SlimLedCard xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/slimContainer"
-              android:layout_width="320dp"
+              android:layout_width="340dp"
               android:layout_height="wrap_content"
               android:orientation="vertical"
               android:paddingStart="20dp"
               android:paddingEnd="20dp"
               android:paddingTop="9dp"
               android:paddingBottom="10dp">
-              <LinearLayout android:id="@+id/slimHeader" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                  <TextView android:id="@+id/tvSlimApp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="CERTA" android:textColor="#00A2FF" android:textStyle="bold|italic" android:textSize="9sp" android:maxLines="1" android:ellipsize="end" />
-                  <TextView android:id="@+id/ledVerde" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textColor="#00E676" android:textSize="10sp" android:layout_marginEnd="3dp" />
-                  <TextView android:id="@+id/ledAmarelo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textColor="#FFD600" android:textSize="10sp" android:layout_marginEnd="3dp" />
-                  <TextView android:id="@+id/ledVermelho" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textColor="#FF1744" android:textSize="10sp" android:layout_marginEnd="7dp" />
-                  <TextView android:id="@+id/tvSlimTimer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="5dp" android:paddingEnd="5dp" android:text="15s" android:textColor="#A0B4CC" android:textStyle="bold" android:textSize="9sp" />
-                  <TextView android:id="@+id/btnSlimX" android:layout_width="16dp" android:layout_height="16dp" android:layout_marginStart="6dp" android:gravity="center" android:text="✕" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="9sp" android:background="#33FF1744" />
-              </LinearLayout>
-              <LinearLayout android:id="@+id/slimBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="1dp">
-                  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
-                      <TextView android:id="@+id/tvSlimKm" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0,00" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="21sp" android:includeFontPadding="false" />
-                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:text="/km" android:textColor="#FFFFFF" android:textStyle="italic" android:textSize="11sp" android:includeFontPadding="false" />
-                  </LinearLayout>
-                  <View android:layout_width="1.5dp" android:layout_height="24dp" android:background="#4DFFFFFF" />
-                  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.15" android:orientation="horizontal" android:gravity="center_vertical">
-                      <TextView android:id="@+id/tvSlimHora" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0,00" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="21sp" android:includeFontPadding="false" />
-                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:text="/hora" android:textColor="#FFFFFF" android:textStyle="italic" android:textSize="11sp" android:includeFontPadding="false" />
-                  </LinearLayout>
-                  <View android:layout_width="1.5dp" android:layout_height="24dp" android:background="#4DFFFFFF" />
-                  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.08" android:orientation="horizontal" android:gravity="center_vertical">
-                      <TextView android:id="@+id/tvSlimLucro" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0,00" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="21sp" android:includeFontPadding="false" />
-                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:text="lucro" android:textColor="#FFFFFF" android:textStyle="italic" android:textSize="11sp" android:includeFontPadding="false" />
+              <LinearLayout android:id="@+id/slimHeader" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center">
+                  <ImageView android:id="@+id/ivSlimAppLogo" android:layout_width="58dp" android:layout_height="58dp" android:layout_marginBottom="4dp" android:scaleType="fitCenter" />
+                  <TextView android:id="@+id/tvSlimApp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="UBER" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
+                  <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center" android:layout_marginTop="3dp">
+                      <TextView android:id="@+id/ledVerde" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textColor="#00E676" android:textSize="10sp" android:layout_marginEnd="3dp" />
+                      <TextView android:id="@+id/ledAmarelo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textColor="#FFD600" android:textSize="10sp" android:layout_marginEnd="3dp" />
+                      <TextView android:id="@+id/ledVermelho" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textColor="#FF1744" android:textSize="10sp" android:layout_marginEnd="7dp" />
+                      <TextView android:id="@+id/tvSlimTimer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="5dp" android:paddingEnd="5dp" android:text="15s" android:textColor="#A0B4CC" android:textStyle="bold" android:textSize="9sp" />
+                      <TextView android:id="@+id/btnSlimX" android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="6dp" android:gravity="center" android:text="✕" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="10sp" android:background="#33FF1744" />
                   </LinearLayout>
               </LinearLayout>
+              <LinearLayout android:id="@+id/slimBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="12dp">
+                  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="POR QUILÔMETRO" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" />
+                      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
+                      <TextView android:id="@+id/tvSlimKm" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0,00" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="29sp" android:includeFontPadding="false" />
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:text="/km" android:textColor="#FFFFFF" android:textStyle="italic" android:textSize="14sp" android:includeFontPadding="false" />
+                      </LinearLayout>
+                  </LinearLayout>
+                  <View android:layout_width="1.5dp" android:layout_height="24dp" android:background="#4DFFFFFF" />
+                  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="POR HORA" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" />
+                      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
+                      <TextView android:id="@+id/tvSlimHora" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0,00" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="29sp" android:includeFontPadding="false" />
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:text="/h" android:textColor="#FFFFFF" android:textStyle="italic" android:textSize="14sp" android:includeFontPadding="false" />
+                      </LinearLayout>
+                  </LinearLayout>
+
+              </LinearLayout>
+              <TextView android:id="@+id/tvSlimLucro" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:text="0,00" />
               <TextView android:id="@+id/tvSlimAlerta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center" android:text="ALERTA" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="9sp" android:visibility="gone" />
               <TextView android:id="@+id/tvSlimResumo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center" android:text="" android:textColor="#7A8CA3" android:textSize="8sp" android:maxLines="1" android:ellipsize="end" />
           </com.ratodriver.app.SlimLedCard>
@@ -730,7 +736,7 @@ jobs:
               private val matrixRotacao = Matrix()
               private val paintFundo = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.parseColor("#F2060A12") }
               private val paintBordaBase = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 12f }
-              private val paintLed = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 14f; strokeCap = Paint.Cap.ROUND }
+              private val paintLed = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 18f; strokeCap = Paint.Cap.ROUND }
               private var animator: ValueAnimator? = null
               init { setWillNotDraw(false) }
               fun setCorLed(cor: Int) {
@@ -788,7 +794,7 @@ jobs:
               private var fase = 0f
               private var animator: ValueAnimator? = null
 
-              private val pFundo = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.parseColor("#F0050912") }
+              private val pFundo = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.parseColor("#99050912") }
               private val pBorda = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.1f * dens; color = Color.parseColor("#33FFFFFF") }
               private val pGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 7.5f * dens; strokeCap = Paint.Cap.ROUND }
               private val pLed = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.1f * dens; strokeCap = Paint.Cap.ROUND }
@@ -939,10 +945,11 @@ jobs:
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   val hojeIso = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
                   val diaSalvo = p.getString("ganho_dia_iso", "") ?: ""
-                  if (diaSalvo.isNotEmpty() && diaSalvo != hojeIso && getEstadoJornada(context) == "PARADA") {
+                  if (diaSalvo.isNotEmpty() && diaSalvo != hojeIso) {
                       p.edit().putFloat("ganho_uber_dia", 0f).putFloat("ganho_99_dia", 0f).putFloat("atingido_dia", 0f).putString("ganho_dia_iso", hojeIso).apply()
                   } else if (diaSalvo.isEmpty()) {
-                      p.edit().putString("ganho_dia_iso", hojeIso).apply()
+                      p.edit().putFloat("ganho_uber_dia", 0f).putFloat("ganho_99_dia", 0f)
+                          .putFloat("atingido_dia", 0f).putString("ganho_dia_iso", hojeIso).apply()
                   }
               }
 
@@ -1122,6 +1129,7 @@ jobs:
               }
 
               fun atualizarCacheMeta(context: Context): StatusMeta {
+                  verificarViradaDia(context)
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   val meta = p.getFloat("meta_dia", 500f).toDouble().coerceAtLeast(1.0)
                   val totalMin = parseHHMMtoMin(p.getString("horas_dia_hhmm", "10:00") ?: "10:00").coerceAtLeast(30)
@@ -1130,7 +1138,7 @@ jobs:
                   var decorridoMs = p.getLong("jornada_acumulado_ms", 0L)
                   if (estado == "ATIVA") decorridoMs += (System.currentTimeMillis() - p.getLong("jornada_inicio_ms", System.currentTimeMillis())).coerceAtLeast(0L)
                   val restMin = (totalMin - (decorridoMs / 60000L).toInt()).coerceAtLeast(15)
-                  val batida = atingido >= meta
+                  val batida = atingido > 0.0 && atingido >= meta
                   val alvoH = if (batida) 0.0 else ((meta - atingido) / (restMin / 60.0))
                   p.edit().putFloat("alvo_hora_cache", alvoH.toFloat()).apply()
                   return StatusMeta(meta, atingido, restMin, alvoH, batida, estado)
@@ -1736,7 +1744,7 @@ jobs:
                       val txt1 = String.format(ptBr, "Meta R$ %.2f | Feito R$ %.2f", st.meta, st.atingido)
                       val hhmm = RatoStorage.formatMinToHHMM(st.restMin)
                       val txt2 = when {
-                          st.batida -> "META BATIDA!"
+                          st.batida && st.atingido > 0.0 -> "META BATIDA!"
                           st.estado == "PAUSADA" -> "PAUSADA ($hhmm)"
                           else -> String.format(ptBr, "Alvo: R$ %.2f/h (%s)", st.alvoHora, hhmm)
                       }
@@ -1869,7 +1877,7 @@ jobs:
                       }
 
                       // ===== NOVO MOSTRADOR: CARD SLIM (barra de LEDs conforme o semaforo) =====
-                      if (prefs.getBoolean("card_slim", true)) {
+                      if (true) {
                           val kmCor = when { kmVerdeOk -> verde; kmAmareloOk -> amarelo; else -> vermelho }
                           val horaCor = when { dados.minTotal == 0 -> Color.WHITE; horaVerdeOk -> verde; else -> vermelho }
                           val lucroCor = if (dados.lucroLiquido > 0.0) verde else vermelho
@@ -1999,7 +2007,7 @@ jobs:
                       val prefs = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                       val ptBr = Locale("pt", "BR")
                       val dm = context.resources.displayMetrics
-                      val larguraDp = 330
+                      val larguraDp = 340
                       val larguraPx = (larguraDp * dm.density).toInt()
 
                       val view = LayoutInflater.from(context).inflate(R.layout.overlay_card_slim, null)
@@ -2007,15 +2015,22 @@ jobs:
                       container.setCorSemaforo(corLed, animar = true)   // LEDs = semaforo da corrida
 
                       val tvApp = view.findViewById<TextView>(R.id.tvSlimApp)
-                      tvApp.text = if (dados.categoria.isNotBlank()) dados.appOrigem.uppercase() + " • " + dados.categoria else dados.appOrigem.uppercase() + " • CERTA"
+                      tvApp.text = if (dados.categoria.isNotBlank()) dados.appOrigem.uppercase() + " • " + dados.categoria else dados.appOrigem.uppercase()
                       tvApp.setTextColor(corLed)
+                      val logoApp = view.findViewById<ImageView>(R.id.ivSlimAppLogo)
+                      val pacotesApp = if (dados.appOrigem.contains("99", true)) listOf("com.taxis99", "com.taxi99") else listOf("com.ubercab")
+                      var logoCarregado = false
+                      for (pacote in pacotesApp) {
+                          try { logoApp.setImageDrawable(context.packageManager.getApplicationIcon(pacote)); logoCarregado = true; break } catch (_: Exception) {}
+                      }
+                      if (!logoCarregado) { logoApp.visibility = View.GONE }
 
                       val tvKm = view.findViewById<TextView>(R.id.tvSlimKm)
                       val tvHora = view.findViewById<TextView>(R.id.tvSlimHora)
                       val tvLucro = view.findViewById<TextView>(R.id.tvSlimLucro)
+                      tvLucro.visibility = View.GONE
                       tvKm.text = String.format(ptBr, "%.2f", dados.reaisPorKm)
                       tvHora.text = if (dados.reaisPorHora > 0.0) String.format(ptBr, "%.2f", dados.reaisPorHora) else "--"
-                      tvLucro.text = String.format(ptBr, "%.2f", dados.lucroLiquido)
                       tvKm.setTextColor(kmCor); tvHora.setTextColor(horaCor); tvLucro.setTextColor(lucroCor)
 
                       // os tres pontinhos do topo acendem o estado atual do semaforo
@@ -2036,8 +2051,15 @@ jobs:
                       val tvResumo = view.findViewById<TextView>(R.id.tvSlimResumo)
                       val notaStr = if (dados.nota > 0.0) String.format(ptBr, " • ★%.2f", dados.nota) else ""
                       val tempoStr = if (dados.minTotal > 0) String.format(ptBr, " • %d min", dados.minTotal) else ""
-                      val negStr = if (dados.opcoesNegocia.isNotEmpty()) String.format(ptBr, " • Negocia R$ %.2f", dados.opcoesNegocia.max()) else ""
-                      tvResumo.text = String.format(ptBr, "R$ %.2f • %.1f km%s%s%s", dados.valor, dados.kmTotal, tempoStr, notaStr, negStr)
+                      val negStr = if (dados.opcoesNegocia.isNotEmpty()) " • Negocia: " + dados.opcoesNegocia.joinToString(" / ") { String.format(ptBr, "R$ %.2f", it) } else ""
+                      if (dados.opcoesNegocia.isNotEmpty()) {
+                          tvResumo.visibility = View.VISIBLE
+                          tvResumo.text = negStr.trim()
+                      } else {
+                          tvResumo.visibility = View.GONE
+                      }
+                      tvKm.setShadowLayer(12f, 0f, 0f, kmCor)
+                      tvHora.setShadowLayer(12f, 0f, 0f, horaCor)
 
                       view.findViewById<View>(R.id.btnSlimX).setOnClickListener {
                           RatoAccessibilityService.instancia?.marcarCardFechado(dados.appOrigem, "")
@@ -3155,8 +3177,20 @@ jobs:
                           setOnClickListener {
                               val virouFeita = st != "Feita"
                               o.put("status", if (virouFeita) "Feita" else "Não feita")
-                              prefs.edit().putString("historico_corridas", arr.toString()).apply()
-                              RatoStorage.somarAtingido(this@HistoricoActivity, if (virouFeita) valC else -valC, appOrigem)
+                              val jornada = JSONArray(prefs.getString("jornada_corridas", "[]"))
+                              for (j in 0 until jornada.length()) {
+                                  val jo = jornada.optJSONObject(j) ?: continue
+                                  val mesma = jo.optString("data") == o.optString("data") &&
+                                      jo.optString("app") == o.optString("app") &&
+                                      kotlin.math.abs(jo.optDouble("valor") - o.optDouble("valor")) < 0.01 &&
+                                      jo.optString("origem") == o.optString("origem") && jo.optString("destino") == o.optString("destino")
+                                  if (mesma) jo.put("status", if (virouFeita) "Feita" else "Não feita")
+                              }
+                              prefs.edit().putString("historico_corridas", arr.toString()).putString("jornada_corridas", jornada.toString()).apply()
+                              val hoje = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                              if (o.optString("dia_iso") == hoje) {
+                                  RatoStorage.somarAtingido(this@HistoricoActivity, if (virouFeita) valC else -valC, appOrigem)
+                              }
                               om.atualizarWidgetMeta(forcar = true); carregar()
                           }
                       })
@@ -3666,11 +3700,27 @@ jobs:
                   val wv = WebView(this).apply { settings.javaScriptEnabled = true; settings.domStorageEnabled = true; webViewClient = WebViewClient() }
                   wv.addJavascriptInterface(object {
                       @JavascriptInterface fun voltar() { runOnUiThread { finish() } }
+                      @JavascriptInterface fun exportarPDF() {
+                          runOnUiThread {
+                              val manager = getSystemService(Context.PRINT_SERVICE) as? android.print.PrintManager
+                              if (manager != null) {
+                                  val adapter = wv.createPrintDocumentAdapter("Corrida Certa - Desempenho da Jornada")
+                                  manager.print("Desempenho da Jornada", adapter, android.print.PrintAttributes.Builder().build())
+                              } else Toast.makeText(this@RelatorioActivity, "Impressão/PDF indisponível neste aparelho", Toast.LENGTH_LONG).show()
+                          }
+                      }
                   }, "RelatorioBridge")
                   setContentView(wv)
                   val prefs = getSharedPreferences("rato_prefs", MODE_PRIVATE)
                   val trajeto = prefs.getString("gps_trajeto", "[]") ?: "[]"
-                  val corridas = prefs.getString("jornada_corridas", "[]") ?: "[]"
+                  val hojeIsoRelatorio = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                  val historicoHoje = org.json.JSONArray(prefs.getString("historico_corridas", "[]") ?: "[]")
+                  val corridasConcluidasHoje = org.json.JSONArray()
+                  for (i in 0 until historicoHoje.length()) {
+                      val corrida = historicoHoje.optJSONObject(i) ?: continue
+                      if (corrida.optString("status") == "Feita" && corrida.optString("dia_iso") == hojeIsoRelatorio) corridasConcluidasHoje.put(corrida)
+                  }
+                  val corridas = corridasConcluidasHoje.toString()
                   val bruto = prefs.getFloat("atingido_dia", 0f).toDouble()
                   val gastosMan = prefs.getFloat("gastos_dia", 0f).toDouble()
                   val kmRod = RatoStorage.getKmRodadosJornada(this)
@@ -3754,7 +3804,7 @@ jobs:
                     <div class='card'><div class='t'>MELHORES LOCAIS (R$/KM e R$/HORA)</div><div id='melhores'>Sem dados ainda.</div></div>
                     <div class='card'><div class='t'>PIORES LOCAIS</div><div id='piores'>Sem dados ainda.</div></div>
                     <div class='card'><div class='t'>MELHORES HORÁRIOS (MÉDIA R$/HORA)</div><div id='grafico'>Sem dados ainda.</div></div>
-                    <button class='btn' onclick='RelatorioBridge.voltar()'>VOLTAR AO MENU</button>
+                    <button class='btn' onclick='RelatorioBridge.exportarPDF()'>SALVAR DESEMPENHO EM PDF</button><button class='btn' onclick='RelatorioBridge.voltar()'>VOLTAR AO MENU</button>
                     <script>
                       var traj=$trajeto, cor=$corridas;
                       var m=L.map('map').setView([-12.9714,-38.5014],12);
@@ -4053,19 +4103,21 @@ jobs:
                   val cbSugNeg = findViewById<CheckBox>(R.id.cbSugestaoNegocia)
                   val cbCardSlim = findViewById<CheckBox>(R.id.cbCardSlim)
                   val rgTam = findViewById<RadioGroup>(R.id.rgTamanhoCard)
+                  rgTam.visibility = View.GONE
+                  cbCardSlim.visibility = View.GONE
                   etKmVerde = findViewById(R.id.etKmVerde); val etKmA = findViewById<EditText>(R.id.etKmAmarelo); val etHV = findViewById<EditText>(R.id.etHoraVerde)
                   val etT = findViewById<EditText>(R.id.etTempoCard); val etCid = findViewById<EditText>(R.id.etCidadePadrao); val etBloq = findViewById<EditText>(R.id.etBloqueiosTexto)
 
-                  etMeta.setText(RatoStorage.formatMoeda(prefs.getFloat("meta_dia", 500f).toDouble()))
-                  etHoras.setText(prefs.getString("horas_dia_hhmm", "10:00"))
-                  etAtingido.setText(RatoStorage.formatMoeda(prefs.getFloat("atingido_dia", 0f).toDouble()))
-                  cbMetaTela.isChecked = prefs.getBoolean("mostrar_meta_tela", true); cbMetaDin.isChecked = prefs.getBoolean("usar_meta_dinamica", true)
+                  etMeta.setText(prefs.getFloat("meta_dia", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
+                  etHoras.setText(prefs.getString("horas_dia_hhmm", "")?.takeIf { RatoStorage.parseHHMMtoMin(it) > 0 } ?: "")
+                  etAtingido.setText(prefs.getFloat("atingido_dia", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
+                  cbMetaTela.isChecked = prefs.getBoolean("mostrar_meta_tela", false); cbMetaDin.isChecked = prefs.getBoolean("usar_meta_dinamica", false)
 
-                  etConsumo.setText(String.format(Locale("pt", "BR"), "%.1f", prefs.getFloat("consumo_kml", 12.0f)))
-                  etPrecoComb.setText(RatoStorage.formatMoeda(prefs.getFloat("preco_comb", 5.80f).toDouble()))
-                  etCustoExtra.setText(RatoStorage.formatMoeda(prefs.getFloat("custo_extra_km", 0.25f).toDouble()))
+                  etConsumo.setText(prefs.getFloat("consumo_kml", 0f).takeIf { it > 0f }?.let { String.format(Locale("pt", "BR"), "%.1f", it) } ?: "")
+                  etPrecoComb.setText(prefs.getFloat("preco_comb", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
+                  etCustoExtra.setText(prefs.getFloat("custo_extra_km", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
                   cbVoz.isChecked = prefs.getBoolean("alerta_voz", true)
-                  etNotaMin.setText(RatoStorage.formatMoeda(prefs.getFloat("nota_minima", 4.75f).toDouble()))
+                  etNotaMin.setText(prefs.getFloat("nota_minima", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
 
                   cbRec.isChecked = prefs.getBoolean("mostrar_rec", false); cbAudio.isChecked = prefs.getBoolean("cam_audio", true); cbLoop.isChecked = prefs.getBoolean("cam_loop", true)
                   rgLente.check(if (prefs.getBoolean("cam_frontal", true)) R.id.rbCamFrontal else R.id.rbCamTraseira)
@@ -4146,26 +4198,26 @@ jobs:
                   }
 
                   fun salvarTudo(avisar: Boolean) {
-                      val tam = when (rgTam.checkedRadioButtonId) { R.id.rbSlim -> 3; R.id.rbCompacto -> 0; R.id.rbGrande -> 2; else -> 1 }
+                      val tam = 3
                       val res = when (rgRes.checkedRadioButtonId) { R.id.rbRes480 -> 0; R.id.rbRes1080 -> 2; else -> 1 }
                       val hhmm = RatoStorage.formatMinToHHMM(RatoStorage.parseHHMMtoMin(etHoras.text.toString()))
                       etHoras.setText(hhmm)
                       prefs.edit()
-                          .putFloat("meta_dia", etMeta.text.toString().replace(",", ".").toFloatOrNull() ?: 500f)
+                          .putFloat("meta_dia", etMeta.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
                           .putString("horas_dia_hhmm", hhmm)
                           .putBoolean("mostrar_meta_tela", cbMetaTela.isChecked).putBoolean("usar_meta_dinamica", cbMetaDin.isChecked)
                           .putBoolean("meta_overlay_dismissed", if (cbMetaTela.isChecked) false else prefs.getBoolean("meta_overlay_dismissed", false))
-                          .putFloat("consumo_kml", etConsumo.text.toString().replace(",", ".").toFloatOrNull() ?: 12.0f)
-                          .putFloat("preco_comb", etPrecoComb.text.toString().replace(",", ".").toFloatOrNull() ?: 5.80f)
-                          .putFloat("custo_extra_km", etCustoExtra.text.toString().replace(",", ".").toFloatOrNull() ?: 0.25f)
-                          .putBoolean("alerta_voz", cbVoz.isChecked).putFloat("nota_minima", etNotaMin.text.toString().replace(",", ".").toFloatOrNull() ?: 4.75f)
+                          .putFloat("consumo_kml", etConsumo.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
+                          .putFloat("preco_comb", etPrecoComb.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
+                          .putFloat("custo_extra_km", etCustoExtra.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
+                          .putBoolean("alerta_voz", cbVoz.isChecked).putFloat("nota_minima", etNotaMin.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
                           .putBoolean("mostrar_rec", cbRec.isChecked).putBoolean("cam_audio", cbAudio.isChecked).putBoolean("cam_loop", cbLoop.isChecked)
                           .putBoolean("cam_frontal", rgLente.checkedRadioButtonId != R.id.rbCamTraseira).putInt("cam_res", res)
                           .putString("panico_contato", etPanico.text.toString().trim())
                           .putBoolean("modo_somente_mapa", rgModo.checkedRadioButtonId == R.id.rbModoMapa)
                           .putBoolean("sugestao_negocia", cbSugNeg.isChecked)
-                          .putBoolean("card_slim", cbCardSlim.isChecked)
-                          .putInt("tamanho_card", tam)
+                          .putBoolean("card_slim", true)
+                          .putInt("tamanho_card", 3)
                           .putFloat("km_verde", etKmVerde.text.toString().replace(",", ".").toFloatOrNull() ?: 2.0f)
                           .putFloat("km_amarelo", etKmA.text.toString().replace(",", ".").toFloatOrNull() ?: 1.5f)
                           .putFloat("hora_verde", etHV.text.toString().replace(",", ".").toFloatOrNull() ?: 50.0f)
