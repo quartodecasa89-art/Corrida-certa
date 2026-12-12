@@ -3723,10 +3723,12 @@ jobs:
           cat << 'EOF' > app/src/main/java/com/ratodriver/app/RelatorioActivity.kt
           package com.ratodriver.app
           import android.annotation.SuppressLint
+          import android.content.Context
           import android.os.Bundle
           import android.webkit.JavascriptInterface
           import android.webkit.WebView
           import android.webkit.WebViewClient
+          import android.widget.Toast
           import androidx.appcompat.app.AppCompatActivity
           import java.util.Locale
 
@@ -4100,6 +4102,7 @@ jobs:
           import android.provider.Settings
           import android.speech.RecognizerIntent
           import android.text.InputType
+          import android.view.View
           import android.widget.*
           import androidx.appcompat.app.AppCompatActivity
           import androidx.core.app.ActivityCompat
