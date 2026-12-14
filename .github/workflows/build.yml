@@ -2246,16 +2246,34 @@ jobs:
                           }
                       }
                       buscarCoordenadas(e) { lat, lng ->
-                          val url = if (lat != null && lng != null) {
-                              // Endpoint de incorporação do Street View; cbp é exigido pelo svembed.
+                          // O endpoint output=svembed exige ser carregado dentro de um iframe.
+                          // Carregar a URL diretamente no WebView causa a mensagem:
+                          // "The Google Maps Embed API must be used in an iframe."
+                          val urlFrame = if (lat != null && lng != null) {
                               "https://maps.google.com/maps?layer=c&cbll=$lat,$lng&cbp=,,,,&output=svembed"
                           } else {
-                              // Sem coordenadas, mostra uma busca do destino dentro da mesma janela.
-                              "https://www.google.com/maps/search/?api=1&query=" + Uri.encode(formatarEnd(e))
+                              // Alternativa incorporada quando o Geocoder não encontra coordenadas.
+                              "https://www.google.com/maps?q=" + Uri.encode(formatarEnd(e)) + "&output=embed"
                           }
+                          val htmlMapa = """
+                              <!doctype html>
+                              <html lang="pt-BR">
+                              <head>
+                                  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+                                  <meta charset="utf-8">
+                                  <style>
+                                      html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#101820; }
+                                      iframe { display:block; width:100%; height:100%; border:0; }
+                                  </style>
+                              </head>
+                              <body>
+                                  <iframe src="$urlFrame" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>
+                              </body>
+                              </html>
+                          """.trimIndent()
                           try {
                               webStreet.stopLoading()
-                              webStreet.loadUrl(url)
+                              webStreet.loadDataWithBaseURL("https://maps.google.com/", htmlMapa, "text/html", "UTF-8", null)
                           } catch (_: Exception) {}
                       }
                       view.findViewById<Button>(R.id.btnFecharMapa).setOnClickListener {
