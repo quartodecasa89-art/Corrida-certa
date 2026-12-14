@@ -865,23 +865,7 @@ jobs:
               }
 
               override fun onDraw(canvas: Canvas) {
-                  if (width == 0 || height == 0 || totalLed == 0) { super.onDraw(canvas); return }
-                  canvas.drawPath(caminho, pFundo)
-                  canvas.drawPath(caminho, pBorda)
-                  val meio = 2.6f * dens
-                  for (i in 0 until totalLed) {
-                      val p = pontos[i]
-                      if (p.size < 4) continue
-                      val brilho = brilhoDe(i, totalLed)
-                      val dx = p[2] * meio
-                      val dy = p[3] * meio
-                      pGlow.alpha = (30 + 95 * brilho).toInt().coerceIn(0, 255)
-                      canvas.drawLine(p[0] - dx, p[1] - dy, p[0] + dx, p[1] + dy, pGlow)
-                      pLed.alpha = (120 + 135 * brilho).toInt().coerceIn(0, 255)
-                      canvas.drawLine(p[0] - dx, p[1] - dy, p[0] + dx, p[1] + dy, pLed)
-                  }
-                  pGlow.alpha = 255
-                  pLed.alpha = 255
+                  // Card transparente: sem fundo, moldura ou LEDs animados nas bordas.
                   super.onDraw(canvas)
               }
 
@@ -1826,10 +1810,10 @@ jobs:
               }
 
               @SuppressLint("ClickableViewAccessibility")
-              fun mostrarCard(dados: DadosCorrida, assinaturaCard: String = "") {
-                  if (suspensoPorBanco || !Settings.canDrawOverlays(context)) return
+              fun mostrarCard(dados: DadosCorrida, assinaturaCard: String = "", forcarTeste: Boolean = false) {
+                  if ((suspensoPorBanco && !forcarTeste) || !Settings.canDrawOverlays(context)) return
                   handler.post {
-                      if (suspensoPorBanco) return@post
+                      if (suspensoPorBanco && !forcarTeste) return@post
                       removerCardInterno()
                       val prefs = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                       val kmVerde = prefs.getFloat("km_verde", 2.0f).toDouble()
@@ -1837,7 +1821,7 @@ jobs:
                       val notaMin = prefs.getFloat("nota_minima", 4.75f).toDouble()
                       val usarDinamica = prefs.getBoolean("usar_meta_dinamica", true)
                       val horaVerde = if (usarDinamica) RatoStorage.obterAlvoHoraEstavel(context) else prefs.getFloat("hora_verde", 50.0f).toDouble()
-                      val tempo = prefs.getInt("tempo_card", 15).coerceAtLeast(3)
+                      val tempo = if (forcarTeste) 60 else prefs.getInt("tempo_card", 15).coerceAtLeast(3)
                       val tam = prefs.getInt("tamanho_card", 3)
                       val somenteMapa = prefs.getBoolean("modo_somente_mapa", false)
                       val usarSugestaoNegocia = prefs.getBoolean("sugestao_negocia", true)
@@ -1878,7 +1862,7 @@ jobs:
                       // Pre-busca do destino assim que a corrida e identificada. O Geocoder grava
                       // as coordenadas no cache para que o toque no Slim reutilize o resultado.
                       if (endMapa.isNotBlank()) buscarCoordenadas(endMapa) { _, _ -> }
-                      if (somenteMapa && endMapa.isNotBlank()) {
+                      if (!forcarTeste && somenteMapa && endMapa.isNotBlank()) {
                           mostrarStreetViewTopo(endMapa, corLed, alertaTexto, tempo, dados)
                           return@post
                       }
@@ -1888,7 +1872,7 @@ jobs:
                           val kmCor = when { kmVerdeOk -> verde; kmAmareloOk -> amarelo; else -> vermelho }
                           val horaCor = when { dados.minTotal == 0 -> Color.WHITE; horaVerdeOk -> verde; else -> vermelho }
                           val lucroCor = if (dados.lucroLiquido > 0.0) verde else vermelho
-                          mostrarCardSlim(dados, corLed, kmCor, horaCor, lucroCor, alertaTexto, tempo, endMapa)
+                          mostrarCardSlim(dados, corLed, kmCor, horaCor, lucroCor, alertaTexto, tempo, endMapa, forcarTeste)
                           return@post
                       }
 
@@ -2006,10 +1990,10 @@ jobs:
 
 
               @SuppressLint("ClickableViewAccessibility")
-              fun mostrarCardSlim(dados: DadosCorrida, corLed: Int, kmCor: Int, horaCor: Int, lucroCor: Int, alertaTexto: String, tempo: Int, endMapa: String) {
-                  if (suspensoPorBanco || !Settings.canDrawOverlays(context)) return
+              fun mostrarCardSlim(dados: DadosCorrida, corLed: Int, kmCor: Int, horaCor: Int, lucroCor: Int, alertaTexto: String, tempo: Int, endMapa: String, forcarTeste: Boolean = false) {
+                  if ((suspensoPorBanco && !forcarTeste) || !Settings.canDrawOverlays(context)) return
                   handler.post {
-                      if (suspensoPorBanco) return@post
+                      if (suspensoPorBanco && !forcarTeste) return@post
                       removerCardInterno()
                       val prefs = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                       val ptBr = Locale("pt", "BR")
@@ -2019,7 +2003,7 @@ jobs:
 
                       val view = LayoutInflater.from(context).inflate(R.layout.overlay_card_slim, null)
                       val container = view.findViewById<SlimLedCard>(R.id.slimContainer)
-                      container.setCorSemaforo(corLed, animar = true)   // LEDs = semaforo da corrida
+                      container.setCorSemaforo(corLed, animar = false)  // sem animacao de borda; mantem os indicadores de semaforo
 
                       val tvApp = view.findViewById<TextView>(R.id.tvSlimApp)
                       tvApp.text = if (dados.categoria.isNotBlank()) dados.appOrigem.uppercase() + " • " + dados.categoria else dados.appOrigem.uppercase()
@@ -4230,9 +4214,21 @@ jobs:
                   findViewById<Button>(R.id.btnSalvar).setOnClickListener { salvarTudo(true) }
                   findViewById<Button>(R.id.btnTestar).setOnClickListener {
                       salvarTudo(false)
-                      val orig = "Av. Tancredo Neves, Salvador"; val dest = "Praia da Barra, Salvador"
+                      if (!Settings.canDrawOverlays(this)) {
+                          Toast.makeText(this, "Permita 'Sobrepor a outros apps' para testar e posicionar o card.", Toast.LENGTH_LONG).show()
+                          try {
+                              startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                          } catch (_: Exception) {
+                              Toast.makeText(this, "Abra as configurações do Android e habilite a sobreposição para Corrida Certa.", Toast.LENGTH_LONG).show()
+                          }
+                          return@setOnClickListener
+                      }
+                      val orig = "Av. Tancredo Neves, Salvador"
+                      val dest = "Praia da Barra, Salvador"
                       val custo = 12.2 * RatoStorage.calcularCustoPorKm(this)
-                      om.mostrarCard(DadosCorrida(26.50, 12.2, 22, 2.17, 72.27, orig, dest, RatoStorage.verificarBloqueioTexto(this, orig, dest), 4.92, 26.50 - custo, listOf(28.00, 30.00, 32.00), "99"))
+                      val corridaTeste = DadosCorrida(26.50, 12.2, 22, 2.17, 72.27, orig, dest, "", 4.92, 26.50 - custo, listOf(28.00, 30.00, 32.00), "99")
+                      om.mostrarCard(corridaTeste, forcarTeste = true)
+                      Toast.makeText(this, "Card de teste exibido por 60 segundos. Arraste para posicionar.", Toast.LENGTH_SHORT).show()
                   }
                   findViewById<Button>(R.id.btnSairApp).setOnClickListener {
                       RatoStorage.setAppEncerrado(this, true)
