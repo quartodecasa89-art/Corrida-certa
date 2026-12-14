@@ -139,14 +139,14 @@ jobs:
           cat << 'EOF' > app/src/main/res/values/strings.xml
           <resources>
               <string name="app_name">Corrida Certa</string>
-              <string name="accessibility_description">Corrida Certa: lê corridas da Uber e 99 (inclusive Negocia), soma ganhos Uber+99, Street View rápido, hodômetro GPS e meta mensal.</string>
+              <string name="accessibility_description">Corrida Certa: com autorização do usuário, lê dados de ofertas do Uber Driver e 99 Motorista para calcular ganhos por km/h e exibir um card. Não lê telas bancárias; interrompe a leitura fora dos apps de corrida.</string>
           </resources>
           EOF
 
           cat << 'EOF' > app/src/main/res/xml/accessibility_service_config.xml
           <?xml version="1.0" encoding="utf-8"?>
           <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-              android:accessibilityEventTypes="typeAllMask"
+              android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewTextChanged|typeViewScrolled"
               android:accessibilityFeedbackType="feedbackGeneric"
               android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews"
               android:canRetrieveWindowContent="true"
@@ -476,8 +476,9 @@ jobs:
               android:layout_width="340dp"
               android:layout_height="wrap_content"
               android:orientation="vertical"
-              android:paddingStart="10dp"
-              android:paddingEnd="10dp"
+              android:background="#B8000000"
+              android:paddingStart="12dp"
+              android:paddingEnd="12dp"
               android:paddingTop="9dp"
               android:paddingBottom="10dp">
               <LinearLayout android:id="@+id/slimHeader" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center">
@@ -495,16 +496,16 @@ jobs:
                   <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                       <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="POR QUILÔMETRO" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" />
                       <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
-                      <TextView android:id="@+id/tvSlimKm" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0,00" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="22sp" android:includeFontPadding="false" android:maxLines="1" android:singleLine="true" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="17sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp" />
-                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:text="/km" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="22sp" android:includeFontPadding="false" android:maxLines="1" />
+                      <TextView android:id="@+id/tvSlimKm" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0,00" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="22sp" android:includeFontPadding="false" android:maxLines="1" android:singleLine="true" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp" />
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:text="/km" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="22sp" android:includeFontPadding="false" android:maxLines="1" android:tag="slimKmUnit" android:visibility="gone" />
                       </LinearLayout>
                   </LinearLayout>
                   <View android:layout_width="1.5dp" android:layout_height="24dp" android:background="#4DFFFFFF" />
                   <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                       <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="POR HORA" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" />
                       <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
-                      <TextView android:id="@+id/tvSlimHora" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0,00" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="22sp" android:includeFontPadding="false" android:maxLines="1" android:singleLine="true" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="17sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp" />
-                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:text="/h" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="22sp" android:includeFontPadding="false" android:maxLines="1" />
+                      <TextView android:id="@+id/tvSlimHora" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0,00" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="22sp" android:includeFontPadding="false" android:maxLines="1" android:singleLine="true" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp" />
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:text="/h" android:textColor="#FFFFFF" android:textStyle="bold|italic" android:textSize="22sp" android:includeFontPadding="false" android:maxLines="1" android:tag="slimHoraUnit" android:visibility="gone" />
                       </LinearLayout>
                   </LinearLayout>
 
@@ -876,7 +877,7 @@ jobs:
 
           cat << 'EOF' > app/src/main/java/com/ratodriver/app/DadosCorrida.kt
           package com.ratodriver.app
-          data class DadosCorrida(val valor: Double, val kmTotal: Double, val minTotal: Int, val reaisPorKm: Double, val reaisPorHora: Double, val origem: String, val destino: String, val motivoBloqueio: String = "", val nota: Double = 0.0, val lucroLiquido: Double = 0.0, val opcoesNegocia: List<Double> = emptyList(), val appOrigem: String = "App", val categoria: String = "")
+          data class DadosCorrida(val valor: Double, val kmTotal: Double, val minTotal: Int, val reaisPorKm: Double, val reaisPorHora: Double, val origem: String, val destino: String, val motivoBloqueio: String = "", val nota: Double = 0.0, val lucroLiquido: Double = 0.0, val opcoesNegocia: List<Double> = emptyList(), val appOrigem: String = "App", val categoria: String = "", val isNegocia: Boolean = false)
           EOF
 
           cat << 'EOF' > app/src/main/java/com/ratodriver/app/RatoStorage.kt
@@ -2022,8 +2023,11 @@ jobs:
                       val tvHora = view.findViewById<TextView>(R.id.tvSlimHora)
                       val tvLucro = view.findViewById<TextView>(R.id.tvSlimLucro)
                       tvLucro.visibility = View.GONE
-                      tvKm.text = String.format(ptBr, "%.2f", dados.reaisPorKm)
-                      tvHora.text = if (dados.reaisPorHora > 0.0) String.format(ptBr, "%.2f", dados.reaisPorHora) else "--"
+                      tvKm.text = String.format(ptBr, "%.2f/km", dados.reaisPorKm)
+                      tvHora.text = if (dados.reaisPorHora > 0.0) String.format(ptBr, "%.2f/h", dados.reaisPorHora) else "--/h"
+                      // Unidade e valor no mesmo TextView: fonte e autoajuste sempre idênticos.
+                      view.findViewWithTag<TextView>("slimKmUnit")?.visibility = View.GONE
+                      view.findViewWithTag<TextView>("slimHoraUnit")?.visibility = View.GONE
                       tvKm.setTextColor(kmCor); tvHora.setTextColor(horaCor); tvLucro.setTextColor(lucroCor)
 
                       // os tres pontinhos do topo acendem o estado atual do semaforo
@@ -2042,12 +2046,28 @@ jobs:
                       } else tvAlerta.visibility = View.GONE
 
                       val tvResumo = view.findViewById<TextView>(R.id.tvSlimResumo)
-                      val notaStr = if (dados.nota > 0.0) String.format(ptBr, " • ★%.2f", dados.nota) else ""
-                      val tempoStr = if (dados.minTotal > 0) String.format(ptBr, " • %d min", dados.minTotal) else ""
-                      val negStr = if (dados.opcoesNegocia.isNotEmpty()) " • Negocia: " + dados.opcoesNegocia.joinToString(" / ") { String.format(ptBr, "R$ %.2f", it) } else ""
-                      if (dados.opcoesNegocia.isNotEmpty()) {
+                      val sugestaoNegocia = prefs.getBoolean("sugestao_negocia", true) &&
+                          dados.isNegocia && dados.kmTotal > 0.0
+                      if (sugestaoNegocia) {
+                          val alvoKm = prefs.getFloat("km_verde", 2.0f).toDouble()
+                          val alvoHora = if (prefs.getBoolean("usar_meta_dinamica", true))
+                              RatoStorage.obterAlvoHoraEstavel(context)
+                          else prefs.getFloat("hora_verde", 50.0f).toDouble()
+                          val valorPorKm = dados.kmTotal * alvoKm
+                          val valorPorHora = if (dados.minTotal > 0) (dados.minTotal / 60.0) * alvoHora else 0.0
+                          val sugerido = maxOf(valorPorKm, valorPorHora)
                           tvResumo.visibility = View.VISIBLE
-                          tvResumo.text = negStr.trim()
+                          val alternativas = if (dados.opcoesNegocia.isNotEmpty())
+                              "\nOpções: " + dados.opcoesNegocia.joinToString(" / ") { String.format(ptBr, "R$ %.2f", it) }
+                          else ""
+                          tvResumo.text = String.format(ptBr, "SUGESTÃO 99: R$ %.2f", sugerido) + alternativas
+                          tvResumo.setTextColor(Color.parseColor("#00E676"))
+                          tvResumo.textSize = 10f
+                          tvResumo.maxLines = 2
+                      } else if (dados.opcoesNegocia.isNotEmpty()) {
+                          tvResumo.visibility = View.VISIBLE
+                          tvResumo.text = "Negocia: " + dados.opcoesNegocia.joinToString(" / ") { String.format(ptBr, "R$ %.2f", it) }
+                          tvResumo.setTextColor(Color.parseColor("#A0B4CC"))
                       } else {
                           tvResumo.visibility = View.GONE
                       }
@@ -2978,7 +2998,7 @@ jobs:
                   val dest = if (idxsTrechos.size >= 2) endApos(idxsTrechos[1] + 1) else orig
                   val lucro = valorFinal - (km * RatoStorage.calcularCustoPorKm(this))
                   val appNome = detectarPlataforma(ultimoPacote)
-                  return DadosCorrida(valorFinal, km, min, valorFinal / km, if (min > 0) (valorFinal / min) * 60.0 else 0.0, orig, dest, RatoStorage.verificarBloqueioTexto(this, orig, dest), nota, lucro, opcoesNegocia, appNome, categoria)
+                  return DadosCorrida(valorFinal, km, min, valorFinal / km, if (min > 0) (valorFinal / min) * 60.0 else 0.0, orig, dest, RatoStorage.verificarBloqueioTexto(this, orig, dest), nota, lucro, opcoesNegocia, appNome, categoria, appNome.contains("99", true) && (linhas.any { it.contains("Negocia", true) } || opcoesNegocia.isNotEmpty()))
               }
 
               private fun salvarLog(m: String) = getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).edit().putString("ultimo_log", m).apply()
@@ -3872,11 +3892,7 @@ jobs:
           package com.ratodriver.app
 
           import android.annotation.SuppressLint
-          import android.app.AlertDialog
           import android.os.Bundle
-          import android.os.CountDownTimer
-          import android.os.Handler
-          import android.os.Looper
           import android.view.View
           import android.webkit.WebChromeClient
           import android.webkit.WebResourceRequest
@@ -3888,12 +3904,9 @@ jobs:
 
           class FlightActivity : AppCompatActivity() {
               private val prefs by lazy { getSharedPreferences("rato_prefs", MODE_PRIVATE) }
-              private val handler = Handler(Looper.getMainLooper())
               private lateinit var airportInput: EditText
               private lateinit var status: TextView
               private lateinit var flightWeb: WebView
-              private var popupTimer: CountDownTimer? = null
-              private var lastHourlyPopup = 0L
 
               private val airportLabels = arrayOf(
                   "Salvador (SSA)", "São Paulo - Guarulhos (GRU)", "São Paulo - Congonhas (CGH)",
@@ -3946,18 +3959,6 @@ jobs:
                   flightWeb.loadUrl(arrivalsUrl(code), mapOf("Accept-Language" to "pt-BR,pt;q=0.9,en;q=0.8"))
               }
 
-              private val hourlyCheck = object : Runnable {
-                  override fun run() {
-                      if (prefs.getBoolean("flight_card_enabled", false) &&
-                          System.currentTimeMillis() - lastHourlyPopup >= 60 * 60 * 1000L &&
-                          !isFinishing) {
-                          showArrivalsPopup()
-                          lastHourlyPopup = System.currentTimeMillis()
-                      }
-                      handler.postDelayed(this, 60_000L)
-                  }
-              }
-
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
                   val root = LinearLayout(this).apply {
@@ -4005,26 +4006,6 @@ jobs:
                       setOnClickListener { flightWeb.reload() }
                   }, LinearLayout.LayoutParams(0, -2, 1f))
                   root.addView(actions)
-                  val alerts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                  alerts.addView(Button(this).apply {
-                      text = "Exibir card agora • 30s"
-                      setOnClickListener { showArrivalsPopup() }
-                  }, LinearLayout.LayoutParams(-1, -2, 1f))
-                  root.addView(alerts)
-                  val flightCardToggle = CheckBox(this).apply {
-                      text = "Card de chegadas / voos no solo ativo"
-                      textSize = 13f
-                      setTextColor(0xFF00E676.toInt())
-                      buttonTintList = android.content.res.ColorStateList.valueOf(0xFF00A2FF.toInt())
-                      isChecked = prefs.getBoolean("flight_card_enabled", false)
-                      setOnCheckedChangeListener { _, enabled ->
-                          prefs.edit().putBoolean("flight_card_enabled", enabled).apply()
-                          lastHourlyPopup = System.currentTimeMillis()
-                          Toast.makeText(this@FlightActivity, if (enabled) "Card de chegadas ativado: exibição agora e lembrete a cada hora enquanto esta tela estiver aberta." else "Card de chegadas desativado.", Toast.LENGTH_LONG).show()
-                          if (enabled) handler.post { showArrivalsPopup() }
-                      }
-                  }
-                  root.addView(flightCardToggle)
                   status = TextView(this).apply {
                       text = "Carregando Flightradar24..."
                       textSize = 11f
@@ -4040,44 +4021,10 @@ jobs:
                   root.addView(flightWeb)
                   root.addView(Button(this).apply { text = "Voltar"; setOnClickListener { finish() } })
                   setContentView(root)
-                  lastHourlyPopup = System.currentTimeMillis()
-                  handler.postDelayed(hourlyCheck, 60_000L)
                   loadAirport()
               }
 
-              @SuppressLint("SetJavaScriptEnabled")
-              private fun showArrivalsPopup() {
-                  if (isFinishing) return
-                  val code = airportInput.text.toString().trim().uppercase(Locale.ROOT).ifBlank { "SSA" }
-                  val popupWeb = WebView(this).apply {
-                      layoutParams = LinearLayout.LayoutParams(-1, (resources.displayMetrics.density * 520).toInt())
-                      setBackgroundColor(0xFF101820.toInt())
-                  }
-                  configureWebView(popupWeb)
-                  val dialog = AlertDialog.Builder(this)
-                      .setTitle("CHEGADAS E POUSOS • $code")
-                      .setView(popupWeb)
-                      .setNegativeButton("Fechar", null)
-                      .create()
-                  dialog.setOnDismissListener { popupTimer?.cancel(); popupWeb.stopLoading(); popupWeb.destroy() }
-                  dialog.show()
-                  dialog.window?.setLayout(
-                      (resources.displayMetrics.widthPixels * 0.94).toInt(),
-                      (resources.displayMetrics.heightPixels * 0.72).toInt()
-                  )
-                  popupWeb.loadUrl(arrivalsUrl(code), mapOf("Accept-Language" to "pt-BR,pt;q=0.9,en;q=0.8"))
-                  popupTimer?.cancel()
-                  popupTimer = object : CountDownTimer(30_000L, 1000L) {
-                      override fun onTick(ms: Long) {
-                          dialog.setTitle("CHEGADAS E POUSOS • $code • ${((ms + 999) / 1000)}s")
-                      }
-                      override fun onFinish() { if (dialog.isShowing) dialog.dismiss() }
-                  }.start()
-              }
-
               override fun onDestroy() {
-                  handler.removeCallbacks(hourlyCheck)
-                  popupTimer?.cancel()
                   if (::flightWeb.isInitialized) {
                       flightWeb.stopLoading()
                       flightWeb.destroy()
