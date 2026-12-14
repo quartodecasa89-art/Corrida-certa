@@ -2170,6 +2170,72 @@ jobs:
                   }.start()
               }
 
+              // Busca exclusiva do painel Street View: prioriza o endereço da via,
+              // evitando coordenadas de POIs que podem cair dentro de lojas/galerias.
+              // Cache separado para não alterar coordenadas usadas por zonas de risco.
+              @Suppress("DEPRECATION")
+              private fun buscarCoordenadasRua(e: String, cb: (Double?, Double?) -> Unit) {
+                  val chave = e.trim().lowercase(Locale.ROOT)
+                  if (chave.isEmpty()) { handler.post { cb(null, null) }; return }
+                  try {
+                      val cache = JSONObject(context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
+                          .getString("geo_cache_street_v2", "{}") ?: "{}")
+                      val arr = cache.optJSONArray(chave)
+                      if (arr != null && arr.length() >= 2) {
+                          val lat = arr.getDouble(0); val lng = arr.getDouble(1)
+                          handler.post { cb(lat, lng) }
+                          return
+                      }
+                  } catch (_: Exception) {}
+
+                  Thread {
+                      var lat: Double? = null
+                      var lng: Double? = null
+                      try {
+                          val geocoder = Geocoder(context, Locale("pt", "BR"))
+                          val resultados = geocoder.getFromLocationName(formatarEnd(e), 5).orEmpty()
+                          val base = resultados.firstOrNull { it.hasLatitude() && it.hasLongitude() && !it.thoroughfare.isNullOrBlank() }
+                              ?: resultados.firstOrNull { it.hasLatitude() && it.hasLongitude() }
+
+                          // Refaz a busca usando número + rua + bairro/cidade, sem o nome
+                          // comercial do estabelecimento. Isso favorece o ponto da via.
+                          var escolhido = base
+                          val rua = base?.thoroughfare?.trim().orEmpty()
+                          if (base != null && rua.isNotBlank()) {
+                              val consultaRua = listOfNotNull(
+                                  base.subThoroughfare?.takeIf { it.isNotBlank() },
+                                  rua,
+                                  base.subLocality?.takeIf { it.isNotBlank() },
+                                  base.locality?.takeIf { it.isNotBlank() },
+                                  base.adminArea?.takeIf { it.isNotBlank() },
+                                  "Brasil"
+                              ).joinToString(", ")
+                              val resultadosRua = geocoder.getFromLocationName(consultaRua, 5).orEmpty()
+                              escolhido = resultadosRua.firstOrNull {
+                                  it.hasLatitude() && it.hasLongitude() && it.thoroughfare?.equals(rua, true) == true
+                              } ?: resultadosRua.firstOrNull {
+                                  it.hasLatitude() && it.hasLongitude() && !it.thoroughfare.isNullOrBlank()
+                              } ?: base
+                          }
+
+                          if (escolhido != null && escolhido.hasLatitude() && escolhido.hasLongitude()) {
+                              lat = escolhido.latitude
+                              lng = escolhido.longitude
+                              val prefs = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
+                              try {
+                                  val obj = JSONObject(prefs.getString("geo_cache_street_v2", "{}") ?: "{}")
+                                  if (obj.length() > 150) obj.remove(obj.keys().next())
+                                  obj.put(chave, org.json.JSONArray().put(lat).put(lng))
+                                  prefs.edit().putString("geo_cache_street_v2", obj.toString()).apply()
+                              } catch (_: Exception) {}
+                          }
+                      } catch (_: Exception) {}
+                      val resultadoLat = lat
+                      val resultadoLng = lng
+                      handler.post { cb(resultadoLat, resultadoLng) }
+                  }.start()
+              }
+
               fun abrirStreetViewNativo(e: String) {
                   buscarCoordenadas(e) { lat, lng ->
                       // Street View via app nativo do Google Maps (instantâneo, sem WebView)
@@ -2265,7 +2331,8 @@ jobs:
                               return scheme != "http" && scheme != "https"
                           }
                       }
-                      buscarCoordenadas(e) { lat, lng ->
+                      buscarCoordenadasRua(e) { lat, lng ->
+                          // Usa coordenada preferencialmente da rua; mantém intacto o iframe já validado.
                           // O endpoint output=svembed exige ser carregado dentro de um iframe.
                           // Carregar a URL diretamente no WebView causa a mensagem:
                           // "The Google Maps Embed API must be used in an iframe."
