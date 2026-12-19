@@ -16,9 +16,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Criar projeto Corrida Certa v10.3 - Acesso livre
+      - name: Criar projeto Corrida Certa v10.4 - Acesso livre
         run: |
-          mkdir -p app/src/main/java/com/ratodriver/app app/src/main/res/layout app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/values app/src/main/res/xml
+          mkdir -p app/src/main/java/br/com/etechsolutions/corridacerta app/src/main/res/layout app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/values app/src/main/res/xml
 
           if [ ! -f "promocao.jpg" ]; then
             echo "ERRO: promocao.jpg não encontrada na raiz do repositório GitHub."
@@ -85,14 +85,14 @@ jobs:
               id("org.jetbrains.kotlin.android")
           }
           android {
-              namespace = "com.ratodriver.app"
+              namespace = "br.com.etechsolutions.corridacerta"
               compileSdk = 36
               defaultConfig {
-                  applicationId = "com.ratodriver.app"
+                  applicationId = "br.com.etechsolutions.corridacerta"
                   minSdk = 26
                   targetSdk = 36
-                  versionCode = 38
-                  versionName = "10.3"
+                  versionCode = 39
+                  versionName = "10.4"
               }
               signingConfigs {
                   create("release") {
@@ -143,7 +143,7 @@ jobs:
                       <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
                       <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service_config" />
                   </service>
-                  <provider android:name="androidx.core.content.FileProvider" android:authorities="com.ratodriver.app.fileprovider" android:exported="false" android:grantUriPermissions="true">
+                  <provider android:name="androidx.core.content.FileProvider" android:authorities="br.com.etechsolutions.corridacerta.fileprovider" android:exported="false" android:grantUriPermissions="true">
                       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
                   </provider>
               </application>
@@ -320,7 +320,7 @@ jobs:
                       </LinearLayout>
                   </LinearLayout>
 
-                  <TextView android:id="@+id/tvStatusLicenca" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="v10.3 • Gratuito e livre" android:background="@drawable/bg_input_box" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:padding="6dp" android:layout_marginBottom="10dp" />
+                  <TextView android:id="@+id/tvStatusLicenca" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="v10.4 • Gratuito e livre" android:background="@drawable/bg_input_box" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:padding="6dp" android:layout_marginBottom="10dp" />
 
                   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="6dp">
                       <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnHistorico" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="Histórico" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="5dp" />
@@ -485,7 +485,7 @@ jobs:
 
           cat << 'EOF' > app/src/main/res/layout/overlay_card_slim.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <com.ratodriver.app.SlimLedCard xmlns:android="http://schemas.android.com/apk/res/android"
+          <br.com.etechsolutions.corridacerta.SlimLedCard xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/slimContainer"
               android:layout_width="340dp"
               android:layout_height="wrap_content"
@@ -527,12 +527,12 @@ jobs:
               <TextView android:id="@+id/tvSlimLucro" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:text="0,00" />
               <TextView android:id="@+id/tvSlimAlerta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center" android:text="ALERTA" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="9sp" android:visibility="gone" />
               <TextView android:id="@+id/tvSlimResumo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center" android:text="" android:textColor="#7A8CA3" android:textSize="8sp" android:maxLines="1" android:ellipsize="end" />
-          </com.ratodriver.app.SlimLedCard>
+          </br.com.etechsolutions.corridacerta.SlimLedCard>
           EOF
 
           cat << 'EOF' > app/src/main/res/layout/overlay_card.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <com.ratodriver.app.LedBorderLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/cardContainer" android:layout_width="315dp" android:layout_height="wrap_content" android:orientation="vertical" android:padding="11dp">
+          <br.com.etechsolutions.corridacerta.LedBorderLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/cardContainer" android:layout_width="315dp" android:layout_height="wrap_content" android:orientation="vertical" android:padding="11dp">
               <LinearLayout android:id="@+id/bannerBloqueado" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_pill_bloqueado" android:padding="5dp" android:layout_marginBottom="5dp" android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
                   <ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ic_block" />
                   <TextView android:id="@+id/tvMotivoBloqueio" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:text="ALERTA" android:textColor="#FF5252" android:textStyle="bold" android:textSize="10sp" />
@@ -583,12 +583,12 @@ jobs:
                   <TextView android:id="@+id/tvDestino" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="5dp" android:text="Destino: --" android:textColor="#00A2FF" android:textStyle="bold" android:textSize="10sp" android:maxLines="2" android:ellipsize="end" />
                   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="VER RUA" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="9sp" android:layout_marginStart="5dp" />
               </LinearLayout>
-          </com.ratodriver.app.LedBorderLayout>
+          </br.com.etechsolutions.corridacerta.LedBorderLayout>
           EOF
 
           cat << 'EOF' > app/src/main/res/layout/overlay_map.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <com.ratodriver.app.LedBorderLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/mapContainer" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="6dp">
+          <br.com.etechsolutions.corridacerta.LedBorderLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/mapContainer" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="6dp">
               <LinearLayout android:id="@+id/bannerBloqueadoMapa" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_pill_bloqueado" android:padding="4dp" android:layout_marginBottom="4dp" android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
                   <ImageView android:layout_width="14dp" android:layout_height="14dp" android:src="@drawable/ic_block" />
                   <TextView android:id="@+id/tvMotivoBloqueioMapa" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:text="ALERTA" android:textColor="#FF5252" android:textStyle="bold" android:textSize="10sp" />
@@ -599,11 +599,11 @@ jobs:
                   <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnFecharMapa" android:layout_width="34dp" android:layout_height="30dp" android:text="X" android:textSize="11sp" android:background="@drawable/bg_btn_red" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginStart="6dp" />
               </LinearLayout>
               <WebView android:id="@+id/webStreetView" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="#101820" />
-          </com.ratodriver.app.LedBorderLayout>
+          </br.com.etechsolutions.corridacerta.LedBorderLayout>
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/SplashActivity.kt
-          package com.ratodriver.app
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/SplashActivity.kt
+          package br.com.etechsolutions.corridacerta
           import android.animation.ObjectAnimator
           import android.animation.ValueAnimator
           import android.content.Context
@@ -743,8 +743,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/LedBorderLayout.kt
-          package com.ratodriver.app
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/LedBorderLayout.kt
+          package br.com.etechsolutions.corridacerta
           import android.animation.ValueAnimator
           import android.content.Context
           import android.graphics.*
@@ -779,8 +779,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/SlimLedCard.kt
-          package com.ratodriver.app
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/SlimLedCard.kt
+          package br.com.etechsolutions.corridacerta
           import android.animation.ValueAnimator
           import android.content.Context
           import android.graphics.Canvas
@@ -889,13 +889,13 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/DadosCorrida.kt
-          package com.ratodriver.app
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/DadosCorrida.kt
+          package br.com.etechsolutions.corridacerta
           data class DadosCorrida(val valor: Double, val kmTotal: Double, val minTotal: Int, val reaisPorKm: Double, val reaisPorHora: Double, val origem: String, val destino: String, val motivoBloqueio: String = "", val nota: Double = 0.0, val lucroLiquido: Double = 0.0, val opcoesNegocia: List<Double> = emptyList(), val appOrigem: String = "App", val categoria: String = "", val isNegocia: Boolean = false)
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/RatoStorage.kt
-          package com.ratodriver.app
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/RatoStorage.kt
+          package br.com.etechsolutions.corridacerta
           import android.Manifest
           import android.content.Context
           import android.content.pm.PackageManager
@@ -1269,8 +1269,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/DashcamManager.kt
-          package com.ratodriver.app
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/DashcamManager.kt
+          package br.com.etechsolutions.corridacerta
           import android.Manifest
           import android.content.Context
           import android.content.pm.PackageManager
@@ -1384,8 +1384,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/AudioNoteManager.kt
-          package com.ratodriver.app
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/AudioNoteManager.kt
+          package br.com.etechsolutions.corridacerta
 
           import android.content.Context
           import android.media.MediaRecorder
@@ -1438,8 +1438,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/OverlayManager.kt
-          package com.ratodriver.app
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/OverlayManager.kt
+          package br.com.etechsolutions.corridacerta
           import org.json.JSONObject
           import android.annotation.SuppressLint
           import android.content.ClipData
@@ -2427,8 +2427,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/RatoAccessibilityService.kt
-          package com.ratodriver.app
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/RatoAccessibilityService.kt
+          package br.com.etechsolutions.corridacerta
           import android.Manifest
           import android.accessibilityservice.AccessibilityService
           import android.content.Context
@@ -3089,8 +3089,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/HistoricoActivity.kt
-          package com.ratodriver.app
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/HistoricoActivity.kt
+          package br.com.etechsolutions.corridacerta
           import android.graphics.Color
           import android.graphics.Typeface
           import android.os.Bundle
@@ -3345,8 +3345,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/MetaMensalActivity.kt
-          package com.ratodriver.app
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/MetaMensalActivity.kt
+          package br.com.etechsolutions.corridacerta
           import android.graphics.Color
           import android.graphics.Typeface
           import android.os.Bundle
@@ -3580,8 +3580,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/MapaBloqueioActivity.kt
-          package com.ratodriver.app
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/MapaBloqueioActivity.kt
+          package br.com.etechsolutions.corridacerta
           import android.annotation.SuppressLint
           import android.app.AlertDialog
           import android.content.ClipData
@@ -3794,8 +3794,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/RelatorioActivity.kt
-          package com.ratodriver.app
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/RelatorioActivity.kt
+          package br.com.etechsolutions.corridacerta
           import android.annotation.SuppressLint
           import android.content.Context
           import android.os.Bundle
@@ -3970,8 +3970,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/FlightActivity.kt
-          package com.ratodriver.app
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/FlightActivity.kt
+          package br.com.etechsolutions.corridacerta
 
           import android.annotation.SuppressLint
           import android.os.Bundle
@@ -4116,8 +4116,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/ratodriver/app/MainActivity.kt
-          package com.ratodriver.app
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/MainActivity.kt
+          package br.com.etechsolutions.corridacerta
           import android.Manifest
           import android.app.Activity
           import android.app.AlertDialog
@@ -4377,7 +4377,7 @@ jobs:
               override fun onResume() {
                   super.onResume()
                   val prefs = getSharedPreferences("rato_prefs", MODE_PRIVATE)
-                  tvLicenca.text = "v10.3 • Gratuito e livre"
+                  tvLicenca.text = "v10.4 • Gratuito e livre"
                   etAtingido.setText(RatoStorage.formatMoeda(prefs.getFloat("atingido_dia", 0f).toDouble()))
                   findViewById<EditText>(R.id.etMetaDia).setText(RatoStorage.formatMoeda(prefs.getFloat("meta_dia", 500f).toDouble()))
                   tvLog.text = prefs.getString("ultimo_log", "Aguardando leitura...")
@@ -4411,7 +4411,7 @@ jobs:
       - name: Publicar AAB e APK no GitHub Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: CorridaCerta-v10.3-PlayStore-AAB
+          name: CorridaCerta-v10.4-PlayStore-AAB
           path: |
             app/build/outputs/bundle/release/app-release.aab
             app/build/outputs/apk/debug/app-debug.apk
