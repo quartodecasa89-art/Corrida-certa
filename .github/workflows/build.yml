@@ -3311,9 +3311,35 @@ jobs:
                           setBackgroundResource(R.drawable.bg_btn_red)
                           layoutParams = LinearLayout.LayoutParams(0, 82, 0.55f)
                           setOnClickListener {
+                              // Se a corrida excluída já estava concluída hoje, desconta seu valor da meta.
+                              val hoje = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                              if (o.optString("dia_iso") == hoje && st == "Feita") {
+                                  RatoStorage.somarAtingido(this@HistoricoActivity, -valC, appOrigem)
+                              }
                               val novoArr = JSONArray()
                               for (k in 0 until arr.length()) if (k != idxOriginal) novoArr.put(arr.getJSONObject(k))
-                              prefs.edit().putString("historico_corridas", novoArr.toString()).apply()
+
+                              // Remove também a ocorrência correspondente da jornada, se existir.
+                              val jornadaAtual = JSONArray(prefs.getString("jornada_corridas", "[]"))
+                              val jornadaNova = JSONArray()
+                              var removidaJornada = false
+                              for (j in 0 until jornadaAtual.length()) {
+                                  val jo = jornadaAtual.optJSONObject(j) ?: continue
+                                  val mesma = !removidaJornada &&
+                                      jo.optString("data") == o.optString("data") &&
+                                      jo.optString("app") == o.optString("app") &&
+                                      kotlin.math.abs(jo.optDouble("valor") - o.optDouble("valor")) < 0.01 &&
+                                      jo.optString("origem") == o.optString("origem") &&
+                                      jo.optString("destino") == o.optString("destino")
+                                  if (mesma) {
+                                      removidaJornada = true
+                                  } else {
+                                      jornadaNova.put(jo)
+                                  }
+                              }
+                              prefs.edit().putString("historico_corridas", novoArr.toString())
+                                  .putString("jornada_corridas", jornadaNova.toString()).apply()
+                              om.atualizarWidgetMeta(forcar = true)
                               Toast.makeText(this@HistoricoActivity, "Corrida removida", Toast.LENGTH_SHORT).show()
                               carregar()
                           }
@@ -4314,7 +4340,20 @@ jobs:
                           .putInt("tempo_card", etT.text.toString().toIntOrNull() ?: 15)
                           .putString("cidade_padrao", etCid.text.toString().trim())
                           .putString("bloqueios_texto", etBloq.text.toString().trim()).apply()
-                      RatoStorage.definirAtingido(this, etAtingido.text.toString().replace(",", ".").toDoubleOrNull() ?: 0.0)
+                      // Aceita moeda no padrão brasileiro (1.234,56) e decimal simples (1234.56).
+                      // Campo vazio ou inválido não zera o atingido que já foi calculado automaticamente.
+                      val textoAtingido = etAtingido.text.toString().trim()
+                          .replace("R$", "", ignoreCase = true).replace(" ", "")
+                      if (textoAtingido.isNotEmpty()) {
+                          val valorAtingido = if (textoAtingido.contains(",")) {
+                              textoAtingido.replace(".", "").replace(",", ".").toDoubleOrNull()
+                          } else {
+                              textoAtingido.toDoubleOrNull()
+                          }
+                          if (valorAtingido != null && valorAtingido.isFinite() && valorAtingido >= 0.0) {
+                              RatoStorage.definirAtingido(this, valorAtingido)
+                          }
+                      }
                       om.atualizarWidgetMeta(forcar = true); om.atualizarBotaoRec(); atualizarBotoesJornada()
                       if (avisar) Toast.makeText(this, "Configurações salvas!", Toast.LENGTH_SHORT).show()
                   }
