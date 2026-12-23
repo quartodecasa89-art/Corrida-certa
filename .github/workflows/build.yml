@@ -16,7 +16,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Criar projeto Corrida Certa v10.5 - Acesso livre
+      - name: Criar projeto Corrida Certa v10.6 - Acesso livre
         run: |
           mkdir -p app/src/main/java/br/com/etechsolutions/corridacerta app/src/main/res/layout app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/values app/src/main/res/xml
 
@@ -91,8 +91,8 @@ jobs:
                   applicationId = "br.com.etechsolutions.corridacerta"
                   minSdk = 26
                   targetSdk = 36
-                  versionCode = 40
-                  versionName = "10.5"
+                  versionCode = 41
+                  versionName = "10.6"
               }
               signingConfigs {
                   create("release") {
@@ -320,7 +320,7 @@ jobs:
                       </LinearLayout>
                   </LinearLayout>
 
-                  <TextView android:id="@+id/tvStatusLicenca" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="v10.5 • Gratuito e livre" android:background="@drawable/bg_input_box" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:padding="6dp" android:layout_marginBottom="10dp" />
+                  <TextView android:id="@+id/tvStatusLicenca" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="v10.6 • Gratuito e livre" android:background="@drawable/bg_input_box" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:padding="6dp" android:layout_marginBottom="10dp" />
 
                   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="6dp">
                       <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnHistorico" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="Histórico" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="5dp" />
@@ -2472,7 +2472,7 @@ jobs:
               private val REGEX_M = Regex("""([0-9]+(?:[.,][0-9]+)?)\s*m\b""", RegexOption.IGNORE_CASE)
               private val REGEX_H = Regex("""([0-9]+)\s*h(?:oras?)?\b""", RegexOption.IGNORE_CASE)
               private val REGEX_MIN = Regex("""([0-9]+)\s*(?:min(?:utos?)?\b|')""", RegexOption.IGNORE_CASE)
-              private val REGEX_VALOR_PURO = Regex("""^\s*(?:R\$\s*)?[0-9]{1,4}(?:[.,][0-9]{2})?\s*$""", RegexOption.IGNORE_CASE)
+              private val REGEX_VALOR_PURO = Regex("""^\s*(?:R\$\s*)?[0-9]{1,4}(?:[.,][0-9]{1,2})?\s*$""", RegexOption.IGNORE_CASE)
               // [OTIMIZACAO] copia/conversao do frame do OCR sai da thread principal
               private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
               private var ultimoHashOcr = 0
@@ -2953,22 +2953,33 @@ jobs:
                   fun linhaValidaPreco(indice: Int): Double? {
                       val l = linhas[indice].trim()
                       val low = l.lowercase()
-                      // A taxa por km pode chegar em dois nós separados: "R$ 2,50" e "/km".
-                      // Por segurança, rejeita também candidatos vizinhos a indicadores de tarifa/km.
-                      val vizinhanca = (maxOf(0, indice - 2)..minOf(linhas.lastIndex, indice + 2))
-                          .filter { it != indice }
-                          .joinToString(" ") { linhas[it].lowercase() }
-                      val marcadoresNaoPreco = listOf(
-                          "/km", "/ km", "por km", "por quilômetro", "por quilometro",
-                          "est.", "inclu", "incl.", "dinâmica", "dinamica",
-                          "corrida longa", "espera", "meta", "alvo", "feito",
-                          "aceitar por", "avaliação", "avaliacao", "★", "corridas"
-                      )
-                      if (marcadoresNaoPreco.any { low.contains(it) || vizinhanca.contains(it) }) return null
-                      if (low.startsWith("+")) return null
-                      // Só aceita uma linha que contenha exclusivamente o valor da oferta.
+
+                      // Não considerar tarifa por quilômetro como valor total da oferta.
+                      // O leitor pode separar o texto em nós consecutivos; por isso,
+                      // verificamos somente o próprio nó e os vizinhos imediatos para
+                      // os marcadores específicos de tarifa por distância.
+                      val vizinhoAnterior = if (indice > 0) linhas[indice - 1].lowercase() else ""
+                      val vizinhoSeguinte = if (indice < linhas.lastIndex) linhas[indice + 1].lowercase() else ""
+                      val marcadorKm = listOf("/km", "/ km", "por km", "por quilômetro", "por quilometro")
+                      if (marcadorKm.any { low.contains(it) }) return null
+                      if (marcadorKm.any { vizinhoAnterior.contains(it) || vizinhoSeguinte.contains(it) }) return null
+
+                      // Excluir acréscimos e valores de metas/estimativas quando descritos
+                      // no próprio texto, sem descartar a oferta por causa de palavras
+                      // próximas como "corridas", "avaliação" ou "aceitar".
+                      if (low.startsWith("+") ||
+                          low.contains("meta") || low.contains("alvo") ||
+                          low.contains("feito") || low.contains("estimativa") ||
+                          low.contains("incluído") || low.contains("incluido") ||
+                          low.contains("dinâmica") || low.contains("dinamica") ||
+                          low.contains("corrida longa") || low.contains("espera") ||
+                          low.contains("aceitar por")) return null
+
+                      // Aceita preço isolado com ou sem R$, inclusive valores com
+                      // uma casa decimal, comuns em algumas telas e leituras.
                       if (!REGEX_VALOR_PURO.matches(l)) return null
-                      val v = rVal.find(l)?.groupValues?.get(1)?.replace(",", ".")?.toDoubleOrNull()
+                      val v = REGEX_VALOR.find(l)?.groupValues?.get(1)
+                          ?.replace(",", ".")?.toDoubleOrNull()
                       return if (v != null && v >= 4.0 && v <= 5000.0) v else null
                   }
 
@@ -4441,7 +4452,7 @@ jobs:
               override fun onResume() {
                   super.onResume()
                   val prefs = getSharedPreferences("rato_prefs", MODE_PRIVATE)
-                  tvLicenca.text = "v10.5 • Gratuito e livre"
+                  tvLicenca.text = "v10.6 • Gratuito e livre"
                   etAtingido.setText(RatoStorage.formatMoeda(prefs.getFloat("atingido_dia", 0f).toDouble()))
                   findViewById<EditText>(R.id.etMetaDia).setText(RatoStorage.formatMoeda(prefs.getFloat("meta_dia", 500f).toDouble()))
                   tvLog.text = prefs.getString("ultimo_log", "Aguardando leitura...")
@@ -4475,7 +4486,7 @@ jobs:
       - name: Publicar AAB e APK no GitHub Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: CorridaCerta-v10.5-PlayStore-AAB
+          name: CorridaCerta-v10.6-PlayStore-AAB
           path: |
             app/build/outputs/bundle/release/app-release.aab
             app/build/outputs/apk/debug/app-debug.apk
