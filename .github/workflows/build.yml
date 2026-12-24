@@ -218,6 +218,10 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#0C1322"/><stroke android:width="1.5dp" android:color="#00A2FF"/><corners android:radius="18dp"/></shape>
           EOF
 
+          cat << 'EOF' > app/src/main/res/drawable/bg_overlay_slim.xml
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#88000000"/><stroke android:width="1dp" android:color="#443FA9F5"/><corners android:radius="18dp"/></shape>
+          EOF
+
           cat << 'EOF' > app/src/main/res/drawable/bg_num_badge.xml
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval"><gradient android:startColor="#00C6FF" android:endColor="#0072FF" android:angle="270"/></shape>
           EOF
@@ -364,7 +368,8 @@ jobs:
                           </LinearLayout>
                       </LinearLayout>
                       <CheckBox android:id="@+id/cbMostrarMetaTela" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bolha flutuante arrastável (toque p/ KM/Lucro, arraste p/ mover)" android:textColor="#FFFFFF" android:textSize="12sp" android:buttonTint="#00A2FF" />
-                      <CheckBox android:id="@+id/cbUsarMetaDinamica" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Alvo por hora — MARCADO = variável (meta restante ÷ tempo restante da jornada) | DESMARCADO = fixo (usa o campo R$/h Fixo)" android:textColor="#00A2FF" android:textSize="12sp" android:buttonTint="#00A2FF" />
+                      <CheckBox android:id="@+id/cbUsarMetaDinamica" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Usar ganho-alvo variável por hora (marcado)" android:textColor="#00A2FF" android:textSize="12sp" android:buttonTint="#00A2FF" />
+                      <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Marcado: o alvo R$/h é calculado automaticamente pela meta e pelo tempo restante da jornada. Desmarcado: usa o valor fixo informado em R$/h Fixo." android:textColor="#A0B4CC" android:textSize="10sp" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingBottom="6dp" />
                       <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnIniciarJornada" android:layout_width="match_parent" android:layout_height="44dp" android:text="▶ INICIAR JORNADA" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="6dp" />
                       <LinearLayout android:id="@+id/boxControlesJornada" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp" android:visibility="gone">
                           <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPausarJornada" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:text="PAUSAR" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="6dp" />
@@ -477,17 +482,10 @@ jobs:
                   <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnSalvar" android:layout_width="match_parent" android:layout_height="48dp" android:text="SALVAR CONFIGURAÇÕES" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="8dp" />
                   <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnTestar" android:layout_width="match_parent" android:layout_height="44dp" android:text="TESTAR E POSICIONAR CARD" android:background="@drawable/bg_btn_dark_blue" android:textColor="#00A2FF" android:textStyle="bold" android:layout_marginBottom="8dp" />
                   <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnSairApp" android:layout_width="match_parent" android:layout_height="44dp" android:text="SAIR DO APP (PARAR TUDO)" android:background="@drawable/bg_btn_red" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="10dp" />
+                  <TextView android:id="@+id/tvDebugLog" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:text="" />
                   <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:paddingTop="12dp" android:paddingBottom="16dp" android:text="Contato: (71) 98206-5566" android:autoLink="phone" android:linksClickable="true" android:textColor="#8FA3B8" android:textSize="11sp" />
               </LinearLayout>
           </ScrollView>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/drawable/bg_card_slim.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android">
-              <solid android:color="#99000000" />
-              <corners android:radius="20dp" />
-          </shape>
           EOF
 
           cat << 'EOF' > app/src/main/res/layout/overlay_card_slim.xml
@@ -497,7 +495,8 @@ jobs:
               android:layout_width="340dp"
               android:layout_height="wrap_content"
               android:orientation="vertical"
-              android:background="@drawable/bg_card_slim"
+              android:background="@drawable/bg_overlay_slim"
+              android:clipToOutline="true"
               android:paddingStart="12dp"
               android:paddingEnd="12dp"
               android:paddingTop="9dp"
@@ -532,13 +531,13 @@ jobs:
 
               </LinearLayout>
               <TextView android:id="@+id/tvSlimLucro" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:text="0,00" />
-              <TextView android:id="@+id/tvSlimAlerta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center" android:text="ALERTA" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="9sp" android:visibility="gone" />
-              <LinearLayout android:id="@+id/boxNegociaSlim" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp" android:visibility="gone">
-                  <TextView android:id="@+id/tvNegS1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_pill_footer" android:padding="4dp" android:gravity="center" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:layout_marginEnd="3dp" />
-                  <TextView android:id="@+id/tvNegS2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_pill_footer" android:padding="4dp" android:gravity="center" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:layout_marginEnd="3dp" />
-                  <TextView android:id="@+id/tvNegS3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_pill_footer" android:padding="4dp" android:gravity="center" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" />
+              <LinearLayout android:id="@+id/slimNegociaOptions" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center" android:layout_marginTop="5dp" android:visibility="gone">
+                  <TextView android:id="@+id/tvSlimNeg1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:padding="5dp" android:layout_marginEnd="3dp" android:background="@drawable/bg_pill_footer" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
+                  <TextView android:id="@+id/tvSlimNeg2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:padding="5dp" android:layout_marginEnd="3dp" android:background="@drawable/bg_pill_footer" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
+                  <TextView android:id="@+id/tvSlimNeg3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:padding="5dp" android:background="@drawable/bg_pill_footer" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
               </LinearLayout>
-              <TextView android:id="@+id/tvSlimResumo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center" android:text="" android:textColor="#7A8CA3" android:textSize="8sp" android:maxLines="2" android:ellipsize="end" />
+              <TextView android:id="@+id/tvSlimAlerta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center" android:text="ALERTA" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="9sp" android:visibility="gone" />
+              <TextView android:id="@+id/tvSlimResumo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:gravity="center" android:background="@drawable/bg_pill_destino" android:padding="6dp" android:text="" android:textColor="#00A2FF" android:textStyle="bold" android:textSize="12sp" android:maxLines="2" android:ellipsize="end" android:visibility="gone" />
           </br.com.etechsolutions.corridacerta.SlimLedCard>
           EOF
 
@@ -2073,59 +2072,55 @@ jobs:
                       } else tvAlerta.visibility = View.GONE
 
                       val tvResumo = view.findViewById<TextView>(R.id.tvSlimResumo)
-                      val sugestaoNegocia = prefs.getBoolean("sugestao_negocia", true) &&
-                          dados.isNegocia && dados.kmTotal > 0.0
+                      val boxOpcoes = view.findViewById<LinearLayout>(R.id.slimNegociaOptions)
+                      val tvOpcoes = listOf(
+                          view.findViewById<TextView>(R.id.tvSlimNeg1),
+                          view.findViewById<TextView>(R.id.tvSlimNeg2),
+                          view.findViewById<TextView>(R.id.tvSlimNeg3)
+                      )
+                      val sugestaoNegocia = prefs.getBoolean("sugestao_negocia", true) && dados.isNegocia && dados.kmTotal > 0.0
+                      val alvoKm = prefs.getFloat("km_verde", 2.0f).toDouble()
+                      val alvoKmAmarelo = prefs.getFloat("km_amarelo", 1.5f).toDouble()
+                      val alvoHora = if (prefs.getBoolean("usar_meta_dinamica", true))
+                          RatoStorage.obterAlvoHoraEstavel(context)
+                      else prefs.getFloat("hora_verde", 50.0f).toDouble()
+
                       if (sugestaoNegocia) {
-                          val alvoKm = prefs.getFloat("km_verde", 2.0f).toDouble()
-                          val alvoHora = if (prefs.getBoolean("usar_meta_dinamica", true))
-                              RatoStorage.obterAlvoHoraEstavel(context)
-                          else prefs.getFloat("hora_verde", 50.0f).toDouble()
                           val valorPorKm = dados.kmTotal * alvoKm
                           val valorPorHora = if (dados.minTotal > 0) (dados.minTotal / 60.0) * alvoHora else 0.0
                           val sugerido = maxOf(valorPorKm, valorPorHora)
                           tvResumo.visibility = View.VISIBLE
-                          val alternativas = if (dados.opcoesNegocia.isNotEmpty())
-                              "\nOpções: " + dados.opcoesNegocia.joinToString(" / ") { String.format(ptBr, "R$ %.2f", it) }
-                          else ""
-                          tvResumo.text = String.format(ptBr, "SUGESTÃO 99: R$ %.2f", sugerido) + alternativas
+                          tvResumo.text = String.format(ptBr, "SUGESTÃO 99: R$ %.2f", sugerido)
                           tvResumo.setTextColor(Color.parseColor("#00E676"))
-                          // [10.7] Sugestao principal em destaque (maior e negrito)
                           tvResumo.textSize = 12f
-                          tvResumo.maxLines = 2
-                          // [10.7] Semaforo INDIVIDUAL: cada valor do Negocia avaliado pelos
-                          // limites configurados pelo motorista (R$/km verde/amarelo e R$/h).
-                          val kmVerdeS = prefs.getFloat("km_verde", 2.0f).toDouble()
-                          val kmAmareloS = prefs.getFloat("km_amarelo", 1.5f).toDouble()
-                          val horaVerdeS = if (prefs.getBoolean("usar_meta_dinamica", true)) RatoStorage.obterAlvoHoraEstavel(context) else prefs.getFloat("hora_verde", 50.0f).toDouble()
-                          val boxNegS = view.findViewById<LinearLayout>(R.id.boxNegociaSlim)
-                          val tvsNegS = listOf(view.findViewById<TextView>(R.id.tvNegS1), view.findViewById<TextView>(R.id.tvNegS2), view.findViewById<TextView>(R.id.tvNegS3))
-                          if (dados.opcoesNegocia.isNotEmpty()) {
-                              boxNegS.visibility = View.VISIBLE
-                              tvsNegS.forEachIndexed { i, tv ->
-                                  if (i < dados.opcoesNegocia.size) {
-                                      val vOp = dados.opcoesNegocia[i]
-                                      val kmOp = vOp / dados.kmTotal
-                                      val hOp = if (dados.minTotal > 0) (vOp / dados.minTotal) * 60.0 else 0.0
-                                      val corOp = when {
-                                          kmOp >= kmVerdeS && (dados.minTotal == 0 || hOp >= horaVerdeS) -> Color.parseColor("#00E676")
-                                          kmOp >= kmAmareloS || (dados.minTotal > 0 && hOp >= horaVerdeS) -> Color.parseColor("#FFD600")
-                                          else -> Color.parseColor("#FF1744")
-                                      }
-                                      tv.setTextColor(corOp)
-                                      tv.text = String.format(ptBr, "R$ %.2f", vOp)
-                                      tv.visibility = View.VISIBLE
-                                  } else tv.visibility = View.GONE
-                              }
-                          } else boxNegS.visibility = View.GONE
-                      } else if (dados.opcoesNegocia.isNotEmpty()) {
-                          tvResumo.visibility = View.VISIBLE
-                          tvResumo.text = "Negocia: " + dados.opcoesNegocia.joinToString(" / ") { String.format(ptBr, "R$ %.2f", it) }
-                          tvResumo.setTextColor(Color.parseColor("#A0B4CC"))
-                          tvResumo.textSize = 10f
-                          view.findViewById<LinearLayout>(R.id.boxNegociaSlim).visibility = View.GONE
+                          tvResumo.maxLines = 1
                       } else {
                           tvResumo.visibility = View.GONE
-                          view.findViewById<LinearLayout>(R.id.boxNegociaSlim).visibility = View.GONE
+                      }
+
+                      if (dados.isNegocia && dados.opcoesNegocia.isNotEmpty()) {
+                          boxOpcoes.visibility = View.VISIBLE
+                          tvOpcoes.forEachIndexed { i, tv ->
+                              if (i < dados.opcoesNegocia.size) {
+                                  val valorOpcao = dados.opcoesNegocia[i]
+                                  val kmOpcao = valorOpcao / dados.kmTotal.coerceAtLeast(0.01)
+                                  val horaOpcao = if (dados.minTotal > 0) (valorOpcao / dados.minTotal) * 60.0 else 0.0
+                                  val corOpcao = when {
+                                      dados.motivoBloqueio.isNotBlank() -> Color.parseColor("#FF1744")
+                                      kmOpcao >= alvoKm && (dados.minTotal == 0 || horaOpcao >= alvoHora) -> Color.parseColor("#00E676")
+                                      kmOpcao >= alvoKmAmarelo || (dados.minTotal > 0 && horaOpcao >= alvoHora) -> Color.parseColor("#FFD600")
+                                      else -> Color.parseColor("#FF1744")
+                                  }
+                                  tv.text = String.format(ptBr, "R$ %.2f", valorOpcao)
+                                  tv.setTextColor(corOpcao)
+                                  tv.visibility = View.VISIBLE
+                              } else {
+                                  tv.text = ""
+                                  tv.visibility = View.INVISIBLE
+                              }
+                          }
+                      } else {
+                          boxOpcoes.visibility = View.GONE
                       }
                       tvKm.setShadowLayer(12f, 0f, 0f, kmCor)
                       tvHora.setShadowLayer(12f, 0f, 0f, horaCor)
@@ -2521,6 +2516,10 @@ jobs:
               private val handler = Handler(Looper.getMainLooper())
               private var ultimaAssinatura = ""
               private var ultimoDisparoMs = 0L
+              private var assinaturaCandidata = ""
+              private var leiturasCandidata = 0
+              private var ultimoDestinoExibido = ""
+              private var ultimoDestinoExibidoMs = 0L
               private var ultimoAcessSucessoMs = 0L
               private var ultimoOcrMs = 0L
               private var ocrEmAndamento = false
@@ -2546,9 +2545,6 @@ jobs:
               // Independência de cards por app + dedupe por corrida (não reabre a mesma corrida após fechar)
               private val cardFechadoPorApp = HashMap<String, Boolean>()
               private val corridasFechadas = LinkedHashSet<String>()
-              // [10.7] Trava de 30s por destino: evita reapresentar a mesma oferta em sequencia
-              private var ultimoDestinoCard = ""
-              private var ultimoDestinoMs = 0L
 
               fun novaCorridaApp(app: String) { cardFechadoPorApp[app] = false }
 
@@ -2595,6 +2591,8 @@ jobs:
                           // Ao voltar para um app de corrida, retoma automaticamente.
                           overlayManager.definirSuspensoPorBanco(true)
                           ultimoPacote = ""
+                          assinaturaCandidata = ""
+                          leiturasCandidata = 0
                       }
                       handler.postDelayed(this, 1100L)
                   }
@@ -2945,21 +2943,25 @@ jobs:
                   val idxCorridas99 = linhas.indexOfFirst { it.contains("corridas", true) || it.contains("Negocia", true) }
                   val idxInteresse = linhas.indexOfFirst { it.contains("Tenho interesse", true) }
                   val idxAceitar = linhas.indexOfFirst { it.equals("Aceitar", true) || it.contains("Aceitar por", true) }
-                  // [10.7] Deteccao estrutural da oferta da 99: NAO depende da palavra "corridas".
-                  // Uma tela de oferta valida combina VALOR + DISTANCIA (km) + TEMPO (min/h) + enderecos.
-                  val temValorTela = linhas.any { REGEX_VALOR_PURO.containsMatchIn(it) }
-                  val temKmTela = linhas.any { REGEX_KM.containsMatchIn(it) }
-                  val temTempoTela = linhas.any { REGEX_MIN.containsMatchIn(it) || REGEX_H.containsMatchIn(it) }
-                  val temEnderecoTela = linhas.any { it.length >= 8 && !it.contains("R$", true) && !REGEX_KM.containsMatchIn(it) && !REGEX_MIN.containsMatchIn(it) }
-                  val ehOfertaEstrutural = temValorTela && temKmTela && temTempoTela && temEnderecoTela
-                  if (!jaIsolado && idxTop == -1 && idxCorridas99 == -1 && idxInteresse == -1 && idxAceitar == -1 && !ehOfertaEstrutural) return false
+                  val eh99 = detectarPlataforma(ultimoPacote) == "99"
+                  val temValorOferta99 = linhas.indices.any { i ->
+                      val anterior = if (i > 0) linhas[i - 1] else ""
+                      val seguinte = if (i < linhas.lastIndex) linhas[i + 1] else ""
+                      REGEX_VALOR_PURO.matches(linhas[i].trim()) &&
+                          (linhas[i].contains("R$", true) || anterior.contains("R$", true) || seguinte.contains("R$", true))
+                  }
+                  val temDistanciaOferta99 = linhas.any { l -> (REGEX_KM.containsMatchIn(l) || REGEX_M.containsMatchIn(l)) && !l.contains("/km", true) }
+                  val oferta99Estruturada = eh99 && temValorOferta99 && temDistanciaOferta99
+                  if (!jaIsolado && idxTop == -1 && idxCorridas99 == -1 && idxInteresse == -1 && idxAceitar == -1 && !oferta99Estruturada) {
+                      assinaturaCandidata = ""
+                      leiturasCandidata = 0
+                      return false
+                  }
 
                   val bloco = when {
                       jaIsolado -> linhas
                       idxTop != -1 -> linhas.subList(idxTop, linhas.size)
                       idxCorridas99 != -1 -> linhas.subList(maxOf(0, idxCorridas99 - 6), linhas.size)
-                      // [10.7] Oferta comum da 99 sem a palavra "corridas": usa a tela inteira
-                      ehOfertaEstrutural -> linhas
                       idxInteresse != -1 -> {
                           val start = maxOf(0, idxInteresse - 14)
                           val sub = linhas.subList(start, idxInteresse + 1)
@@ -2973,25 +2975,39 @@ jobs:
                           if (idxHoje != -1 && idxHoje + 1 < sub.size) sub.subList(idxHoje + 1, sub.size) else sub
                       }
                   }
-                  val dados = extrair(bloco) ?: return false
+                  val dados = extrair(bloco) ?: run { assinaturaCandidata = ""; leiturasCandidata = 0; return false }
                   salvarLog("[$orig/${dados.appOrigem}] " + bloco.joinToString(" | ").take(280))
 
                   val ass = String.format(Locale.US, "%.2f_%.1f_%d_%s", dados.valor, dados.kmTotal, dados.minTotal, dados.destino.take(12))
                   val appCard = if (dados.appOrigem.isNotBlank()) dados.appOrigem else "App"
                   val agora = System.currentTimeMillis()
+
+                  // Aguarda duas leituras consistentes antes de abrir o card; isso evita
+                  // mostrar ofertas enquanto o Uber/99 ainda está montando a tela.
+                  if (ass != assinaturaCandidata) {
+                      assinaturaCandidata = ass
+                      leiturasCandidata = 1
+                      ultimoHashOcr = 0 // permite confirmar a mesma tela na próxima varredura
+                      return true
+                  }
+                  leiturasCandidata++
+                  if (leiturasCandidata < 2) {
+                      ultimoHashOcr = 0
+                      return true
+                  }
+
+                  val destinoNormalizado = dados.destino.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
+                  if (destinoNormalizado.isNotBlank() && destinoNormalizado == ultimoDestinoExibido && agora - ultimoDestinoExibidoMs < 30_000L) {
+                      salvarLog("Oferta ignorada: mesmo destino exibido nos últimos 30 segundos")
+                      return true
+                  }
                   if (ass != ultimaAssinatura) novaCorridaApp(appCard)
                   if (ass == ultimaAssinatura && (agora - ultimoDisparoMs) < 5500L) return true
-                  // [10.7] Momento de exibicao: so mostra o card quando a oferta esta COMPLETA
-                  // (valor, km, tempo e destino lidos). Evita card prematuro durante carregamento.
-                  if (dados.kmTotal <= 0.0 || dados.minTotal <= 0 || dados.destino.isBlank()) { salvarLog("Tela incompleta — aguardando carregamento da oferta"); return false }
-                  // [10.7] Trava de ~30s: nao reapresenta oferta com o mesmo destino da ultima exibida
-                  val destKey = dados.destino.trim().lowercase().take(18)
-                  if (destKey.isNotEmpty() && destKey == ultimoDestinoCard && (agora - ultimoDestinoMs) < 30_000L) { salvarLog("Card suprimido: mesmo destino em menos de 30s"); return true }
                   ultimaAssinatura = ass; ultimoDisparoMs = agora
                   if (!podeMostrarCard(appCard, ass)) { salvarLog("Card $appCard oculto: já fechado nesta corrida"); return true }
+                  if (destinoNormalizado.isNotBlank()) { ultimoDestinoExibido = destinoNormalizado; ultimoDestinoExibidoMs = agora }
                   RatoStorage.salvarCorridaHistorico(this, dados)
                   overlayManager.mostrarCard(dados, ass)
-                  ultimoDestinoCard = destKey; ultimoDestinoMs = agora
                   return true
               }
 
@@ -3047,11 +3063,24 @@ jobs:
                   // inclusive quando o leitor de acessibilidade divide o texto em nós diferentes.
                   var idxValor = -1
                   var valor: Double? = null
+                  // Primeiro procura um valor explicitamente marcado com R$ para não
+                  // confundir nota (ex.: 4,9) com o preço da oferta na tela da 99.
                   for (i in linhas.indices) {
+                      val anterior = if (i > 0) linhas[i - 1] else ""
+                      val seguinte = if (i < linhas.lastIndex) linhas[i + 1] else ""
+                      if (!linhas[i].contains("R$", true) && !anterior.contains("R$", true) && !seguinte.contains("R$", true)) continue
                       val v = linhaValidaPreco(i) ?: continue
                       valor = v
                       idxValor = i
                       break
+                  }
+                  if (valor == null) {
+                      for (i in linhas.indices) {
+                          val v = linhaValidaPreco(i) ?: continue
+                          valor = v
+                          idxValor = i
+                          break
+                      }
                   }
                   if (valor == null || idxValor == -1) return null
                   val valorFinal: Double = valor
@@ -3150,15 +3179,21 @@ jobs:
 
                   val opcoesNegocia = mutableListOf<Double>()
                   val idxAceitar = linhas.indexOfFirst { it.contains("Aceitar por", true) }
-                  if (idxAceitar != -1 || linhas.any { it.contains("Negocia", true) }) {
-                      val startNeg = if (idxAceitar != -1) idxAceitar + 1 else idxsTrechos.last() + 1
+                  val idxNegocia = linhas.indexOfFirst { it.contains("Negocia", true) }
+                  if (idxAceitar != -1 || idxNegocia != -1) {
+                      val startNeg = if (idxAceitar != -1) idxAceitar else idxNegocia + 1
                       for (k in startNeg until linhas.size) {
-                          rVal.findAll(linhas[k]).forEach { m: MatchResult ->
-                              val vOp = m.groupValues[1].replace(",", ".").toDoubleOrNull()
-                              if (vOp != null && vOp > valorFinal && vOp !in opcoesNegocia && opcoesNegocia.size < 3) {
-                                  opcoesNegocia.add(vOp)
+                          val linhaOpcao = linhas[k]
+                          if (linhaOpcao.contains("/km", true) || linhaOpcao.contains("/h", true)) continue
+                          if (linhaOpcao.contains("R$", true) || REGEX_VALOR_PURO.matches(linhaOpcao.trim())) {
+                              rVal.findAll(linhaOpcao).forEach { m: MatchResult ->
+                                  val vOp = m.groupValues[1].replace(",", ".").toDoubleOrNull()
+                                  if (vOp != null && vOp >= 4.0 && vOp <= 5000.0 && kotlin.math.abs(vOp - valorFinal) > 0.009 && vOp !in opcoesNegocia && opcoesNegocia.size < 3) {
+                                      opcoesNegocia.add(vOp)
+                                  }
                               }
                           }
+                          if (opcoesNegocia.size >= 3) break
                       }
                   }
 
@@ -3176,7 +3211,7 @@ jobs:
                   val dest = if (idxsTrechos.size >= 2) endApos(idxsTrechos[1] + 1) else orig
                   val lucro = valorFinal - (km * RatoStorage.calcularCustoPorKm(this))
                   val appNome = detectarPlataforma(ultimoPacote)
-                  return DadosCorrida(valorFinal, km, min, valorFinal / km, if (min > 0) (valorFinal / min) * 60.0 else 0.0, orig, dest, RatoStorage.verificarBloqueioTexto(this, orig, dest), nota, lucro, opcoesNegocia, appNome, categoria, appNome.contains("99", true) && (linhas.any { it.contains("Negocia", true) } || opcoesNegocia.isNotEmpty()))
+                  return DadosCorrida(valorFinal, km, min, valorFinal / km, if (min > 0) (valorFinal / min) * 60.0 else 0.0, orig, dest, RatoStorage.verificarBloqueioTexto(this, orig, dest), nota, lucro, opcoesNegocia, appNome, categoria, appNome.contains("99", true) && (idxNegocia != -1 || opcoesNegocia.isNotEmpty()))
               }
 
               private fun salvarLog(m: String) = getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).edit().putString("ultimo_log", m).apply()
@@ -4258,7 +4293,7 @@ jobs:
 
           class MainActivity : AppCompatActivity() {
               private lateinit var om: OverlayManager
-              private lateinit var tvLicenca: TextView
+              private lateinit var tvLog: TextView; private lateinit var tvLicenca: TextView
               private lateinit var tvJornada: TextView; private lateinit var tvManut: TextView
               private lateinit var etAtingido: EditText; private lateinit var etCustoExtra: EditText; private lateinit var etKmVerde: EditText
               private lateinit var btnIniciar: Button; private lateinit var btnPausar: Button; private lateinit var boxControles: LinearLayout
@@ -4275,7 +4310,8 @@ jobs:
                   ivLogo.setImageResource(if (iconId != 0) iconId else R.drawable.ic_car)
 
                   tvLicenca = findViewById(R.id.tvStatusLicenca); tvJornada = findViewById(R.id.tvStatusJornada)
-                  tvManut = findViewById(R.id.tvStatusManut)
+                  tvManut = findViewById(R.id.tvStatusManut); tvLog = findViewById(R.id.tvDebugLog)
+                  tvLog.visibility = View.GONE
                   val etMeta = findViewById<EditText>(R.id.etMetaDia); val etHoras = findViewById<EditText>(R.id.etHorasDia); etAtingido = findViewById(R.id.etAtingidoDia)
                   val cbMetaTela = findViewById<CheckBox>(R.id.cbMostrarMetaTela); val cbMetaDin = findViewById<CheckBox>(R.id.cbUsarMetaDinamica)
                   btnIniciar = findViewById(R.id.btnIniciarJornada); btnPausar = findViewById(R.id.btnPausarJornada); boxControles = findViewById(R.id.boxControlesJornada)
@@ -4515,6 +4551,7 @@ jobs:
                   tvLicenca.text = "v10.7 • Gratuito e livre"
                   etAtingido.setText(RatoStorage.formatMoeda(prefs.getFloat("atingido_dia", 0f).toDouble()))
                   findViewById<EditText>(R.id.etMetaDia).setText(RatoStorage.formatMoeda(prefs.getFloat("meta_dia", 500f).toDouble()))
+                  tvLog.text = prefs.getString("ultimo_log", "Aguardando leitura...")
                   atualizarBotoesJornada(); om.atualizarWidgetMeta(forcar = true); om.atualizarBotaoRec()
               }
           }
