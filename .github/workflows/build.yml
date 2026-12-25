@@ -16,7 +16,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Criar projeto Corrida Certa v10.7 - Acesso livre
+      - name: Criar projeto Corrida Certa v10.9 - Leitura rápida e cálculo preciso
         run: |
           mkdir -p app/src/main/java/br/com/etechsolutions/corridacerta app/src/main/res/layout app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/values app/src/main/res/xml
 
@@ -91,8 +91,8 @@ jobs:
                   applicationId = "br.com.etechsolutions.corridacerta"
                   minSdk = 26
                   targetSdk = 36
-                  versionCode = 43
-                  versionName = "10.8"
+                  versionCode = 44
+                  versionName = "10.9"
               }
               signingConfigs {
                   create("release") {
@@ -215,7 +215,7 @@ jobs:
           EOF
 
           cat << 'EOF' > app/src/main/res/drawable/bg_card_ui.xml
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#111B2E"/><stroke android:width="1dp" android:color="#263A58"/><corners android:radius="18dp"/></shape>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#0C1322"/><stroke android:width="1.5dp" android:color="#00A2FF"/><corners android:radius="18dp"/></shape>
           EOF
 
           cat << 'EOF' > app/src/main/res/drawable/bg_overlay_slim.xml
@@ -227,15 +227,19 @@ jobs:
           EOF
 
           cat << 'EOF' > app/src/main/res/drawable/bg_input_box.xml
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#0D1728"/><stroke android:width="1dp" android:color="#263A58"/><corners android:radius="12dp"/></shape>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#0A101D"/><stroke android:width="1dp" android:color="#6600A2FF"/><corners android:radius="12dp"/></shape>
           EOF
 
           cat << 'EOF' > app/src/main/res/drawable/bg_btn_blue.xml
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><gradient android:startColor="#3298FF" android:endColor="#2459E8" android:angle="270"/><stroke android:width="1dp" android:color="#579BFF"/><corners android:radius="14dp"/></shape>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><gradient android:startColor="#00C6FF" android:endColor="#0072FF" android:angle="270"/><stroke android:width="1dp" android:color="#80D8FF"/><corners android:radius="24dp"/></shape>
           EOF
 
           cat << 'EOF' > app/src/main/res/drawable/bg_btn_dark_blue.xml
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#192943"/><stroke android:width="1dp" android:color="#314968"/><corners android:radius="18dp"/></shape>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#0E1726"/><stroke android:width="1.3dp" android:color="#00A2FF"/><corners android:radius="22dp"/></shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_btn_neutral.xml
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#18212D"/><stroke android:width="1dp" android:color="#465568"/><corners android:radius="22dp"/></shape>
           EOF
 
           cat << 'EOF' > app/src/main/res/drawable/bg_btn_red.xml
@@ -312,39 +316,38 @@ jobs:
 
           cat << 'EOF' > app/src/main/res/layout/activity_main.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#070B16" android:padding="12dp">
+          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#060A12" android:padding="12dp">
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
 
                   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="4dp" android:layout_marginBottom="6dp">
                       <ImageView android:id="@+id/ivHeaderLogo" android:layout_width="58dp" android:layout_height="58dp" android:background="@drawable/bg_input_box" android:padding="4dp" android:scaleType="centerCrop" android:layout_marginEnd="10dp" />
                       <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CORRIDA" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold|italic" />
-                          <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CERTA" android:textColor="#55A7FF" android:textSize="26sp" android:textStyle="bold|italic" android:layout_marginTop="-6dp" />
+                          <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CERTA" android:textColor="#00A2FF" android:textSize="26sp" android:textStyle="bold|italic" android:layout_marginTop="-6dp" />
                           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="SUA CORRIDA. SEU LUCRO." android:textColor="#A0B4CC" android:textSize="9sp" android:letterSpacing="0.12" />
                       </LinearLayout>
                   </LinearLayout>
 
-                  <TextView android:id="@+id/tvStatusLicenca" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="v10.8 • Gratuito e livre" android:background="@drawable/bg_input_box" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:padding="6dp" android:layout_marginBottom="10dp" />
-                  <TextView android:id="@+id/tvStatusJornada" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Jornada parada" android:textColor="#F4C542" android:textSize="12sp" android:textStyle="bold" android:background="@drawable/bg_input_box" android:padding="9dp" android:layout_marginBottom="10dp" />
+                  <TextView android:id="@+id/tvStatusLicenca" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="v10.9 • Gratuito e livre" android:background="@drawable/bg_input_box" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:padding="6dp" android:layout_marginBottom="10dp" />
 
                   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="6dp">
-                      <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnHistorico" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="Histórico" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="5dp" />
-                      <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnMapaBloqueio" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="Bloqueios" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="5dp" />
-                      <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnRelatorio" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="Desempenho" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#55A7FF" android:textStyle="bold" />
+                      <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnHistorico" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="Histórico" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_neutral" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="5dp" />
+                      <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnMapaBloqueio" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="Bloqueios" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_neutral" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="5dp" />
+                      <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnRelatorio" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="Desempenho" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_neutral" android:textColor="#E6EDF5" android:textStyle="bold" />
                   </LinearLayout>
-                  <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnMetaMensal" android:layout_width="match_parent" android:layout_height="40dp" android:text="ORGANIZADOR DE META MENSAL &amp; CUSTOS" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#00E676" android:textStyle="bold" android:layout_marginBottom="12dp" />
-                  <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnVoos" android:layout_width="match_parent" android:layout_height="42dp" android:text="CHEGADAS DE VOOS • AEROPORTO" android:textAllCaps="false" android:textSize="13sp" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="12dp" />
+                  <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnMetaMensal" android:layout_width="match_parent" android:layout_height="40dp" android:text="ORGANIZADOR DE META MENSAL &amp; CUSTOS" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_neutral" android:textColor="#00E676" android:textStyle="bold" android:layout_marginBottom="12dp" />
+                  <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnVoos" android:layout_width="match_parent" android:layout_height="42dp" android:text="CHEGADAS DE VOOS • AEROPORTO" android:textAllCaps="false" android:textSize="13sp" android:background="@drawable/bg_btn_neutral" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="12dp" />
 
                   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_card_ui" android:padding="12dp" android:layout_marginBottom="12dp">
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="8dp">
                           <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/bg_num_badge" android:gravity="center" android:text="1" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:layout_marginEnd="8dp" />
                           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Permissões do Sistema" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
                       </LinearLayout>
-                      <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnLiberarRestrita" android:layout_width="match_parent" android:layout_height="38dp" android:text="Destravar Config. Restrita (toque nos 3 pontinhos)" android:textAllCaps="false" android:textSize="11sp" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="8dp" />
+                      <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnLiberarRestrita" android:layout_width="match_parent" android:layout_height="38dp" android:text="Destravar Config. Restrita (toque nos 3 pontinhos)" android:textAllCaps="false" android:textSize="11sp" android:background="@drawable/bg_btn_neutral" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="8dp" />
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPermissaoOverlay" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="Sobrepor" android:textAllCaps="false" android:textSize="11sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#FFFFFF" android:layout_marginEnd="4dp" />
-                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPermissaoAcessibilidade" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="Acessib." android:textAllCaps="false" android:textSize="11sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#FFFFFF" android:layout_marginEnd="4dp" />
-                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPermissaoCamGps" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="Câm+GPS" android:textAllCaps="false" android:textSize="11sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#55A7FF" />
+                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPermissaoOverlay" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="Sobrepor" android:textAllCaps="false" android:textSize="11sp" android:background="@drawable/bg_btn_neutral" android:textColor="#FFFFFF" android:layout_marginEnd="4dp" />
+                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPermissaoAcessibilidade" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="Acessib." android:textAllCaps="false" android:textSize="11sp" android:background="@drawable/bg_btn_neutral" android:textColor="#FFFFFF" android:layout_marginEnd="4dp" />
+                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPermissaoCamGps" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="Câm+GPS" android:textAllCaps="false" android:textSize="11sp" android:background="@drawable/bg_btn_neutral" android:textColor="#E6EDF5" />
                       </LinearLayout>
                   </LinearLayout>
 
@@ -353,6 +356,7 @@ jobs:
                           <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/bg_num_badge" android:gravity="center" android:text="2" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:layout_marginEnd="8dp" />
                           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Jornada, Hodômetro GPS &amp; Gastos" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
                       </LinearLayout>
+                      <TextView android:id="@+id/tvStatusJornada" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Jornada parada" android:textColor="#00A2FF" android:textSize="12sp" android:layout_marginBottom="8dp" />
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="6dp">
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp" android:layout_marginEnd="5dp">
                               <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Meta (R$)" android:textColor="#A0B4CC" android:textSize="10sp" />
@@ -363,21 +367,21 @@ jobs:
                               <EditText android:id="@+id/etHorasDia" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:hint="10:00" android:inputType="time" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp">
-                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Atingido (R$)" android:textColor="#55A7FF" android:textSize="10sp" />
-                              <EditText android:id="@+id/etAtingidoDia" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#55A7FF" android:textStyle="bold" android:textSize="15sp" />
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Atingido (R$)" android:textColor="#00A2FF" android:textSize="10sp" />
+                              <EditText android:id="@+id/etAtingidoDia" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#00A2FF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                       </LinearLayout>
-                      <CheckBox android:id="@+id/cbMostrarMetaTela" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bolha flutuante arrastável (toque p/ KM/Lucro, arraste p/ mover)" android:textColor="#FFFFFF" android:textSize="12sp" android:buttonTint="#55A7FF" />
-                      <CheckBox android:id="@+id/cbUsarMetaDinamica" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Usar ganho-alvo variável por hora (marcado)" android:textColor="#55A7FF" android:textSize="12sp" android:buttonTint="#55A7FF" />
+                      <CheckBox android:id="@+id/cbMostrarMetaTela" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bolha flutuante arrastável (toque p/ KM/Lucro, arraste p/ mover)" android:textColor="#FFFFFF" android:textSize="12sp" android:buttonTint="#00A2FF" />
+                      <CheckBox android:id="@+id/cbUsarMetaDinamica" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Usar ganho-alvo variável por hora (marcado)" android:textColor="#00A2FF" android:textSize="12sp" android:buttonTint="#00A2FF" />
                       <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Marcado: o alvo R$/h é calculado automaticamente pela meta e pelo tempo restante da jornada. Desmarcado: usa o valor fixo informado em R$/h Fixo." android:textColor="#A0B4CC" android:textSize="10sp" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingBottom="6dp" />
-                      <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnIniciarJornada" android:layout_width="match_parent" android:layout_height="44dp" android:text="▶ INICIAR JORNADA" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="6dp" />
+                      <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnIniciarJornada" android:layout_width="match_parent" android:layout_height="44dp" android:text="▶ INICIAR JORNADA" android:background="@drawable/bg_btn_neutral" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="6dp" />
                       <LinearLayout android:id="@+id/boxControlesJornada" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp" android:visibility="gone">
                           <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPausarJornada" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:text="PAUSAR" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="6dp" />
                           <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPararJornada" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:text="PARAR" android:background="@drawable/bg_btn_red" android:textColor="#FFFFFF" android:textStyle="bold" />
                       </LinearLayout>
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
-                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnLancarGasto" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1.3" android:text="+ GASTO / DIÁRIA" android:textSize="11sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#55A7FF" android:layout_marginEnd="6dp" />
-                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnGastoVoz" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="🎤 POR VOZ" android:textSize="11sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#FFFFFF" android:textStyle="bold" />
+                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnLancarGasto" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1.3" android:text="+ GASTO / DIÁRIA" android:textSize="11sp" android:background="@drawable/bg_btn_neutral" android:textColor="#E6EDF5" android:layout_marginEnd="6dp" />
+                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnGastoVoz" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="🎤 POR VOZ" android:textSize="11sp" android:background="@drawable/bg_btn_neutral" android:textColor="#FFFFFF" android:textStyle="bold" />
                       </LinearLayout>
                   </LinearLayout>
 
@@ -388,27 +392,27 @@ jobs:
                       </LinearLayout>
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="8dp">
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp" android:layout_marginEnd="5dp">
-                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Consumo (km/L)" android:textColor="#55A7FF" android:textSize="10sp" />
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Consumo (km/L)" android:textColor="#00A2FF" android:textSize="10sp" />
                               <EditText android:id="@+id/etConsumo" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp" android:layout_marginEnd="5dp">
-                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Combust. (R$)" android:textColor="#55A7FF" android:textSize="10sp" />
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Combust. (R$)" android:textColor="#00A2FF" android:textSize="10sp" />
                               <EditText android:id="@+id/etPrecoComb" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp">
-                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Extra/km (R$)" android:textColor="#55A7FF" android:textSize="10sp" />
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Extra/km (R$)" android:textColor="#00A2FF" android:textSize="10sp" />
                               <EditText android:id="@+id/etCustoExtra" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                       </LinearLayout>
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="6dp">
-                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnCalcTarifa" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="CUSTOS DO VEÍCULO / KM" android:textSize="10sp" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="5dp" />
-                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnManutencao" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="MANUTENÇÃO KM" android:textSize="10sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#FFFFFF" android:textStyle="bold" />
+                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnCalcTarifa" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="CUSTOS DO VEÍCULO / KM" android:textSize="10sp" android:background="@drawable/bg_btn_neutral" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="5dp" />
+                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnManutencao" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="MANUTENÇÃO KM" android:textSize="10sp" android:background="@drawable/bg_btn_neutral" android:textColor="#FFFFFF" android:textStyle="bold" />
                       </LinearLayout>
                       <TextView android:id="@+id/tvStatusManut" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Manutenção: não configurada" android:textColor="#A0B4CC" android:textSize="11sp" android:layout_marginBottom="4dp" />
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                          <CheckBox android:id="@+id/cbAlertaVoz" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.4" android:text="Alerta por Voz (TTS)" android:textColor="#FFFFFF" android:textSize="12sp" android:buttonTint="#55A7FF" />
+                          <CheckBox android:id="@+id/cbAlertaVoz" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.4" android:text="Alerta por Voz (TTS)" android:textColor="#FFFFFF" android:textSize="12sp" android:buttonTint="#00A2FF" />
                           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Nota mín:" android:textColor="#A0B4CC" android:textSize="11sp" android:layout_marginEnd="4dp" />
-                          <EditText android:id="@+id/etNotaMin" android:layout_width="60dp" android:layout_height="wrap_content" android:gravity="center" android:background="@drawable/bg_input_box" android:padding="4dp" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#55A7FF" android:textStyle="bold" />
+                          <EditText android:id="@+id/etNotaMin" android:layout_width="60dp" android:layout_height="wrap_content" android:gravity="center" android:background="@drawable/bg_input_box" android:padding="4dp" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#00A2FF" android:textStyle="bold" />
                       </LinearLayout>
                   </LinearLayout>
 
@@ -417,19 +421,19 @@ jobs:
                           <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/bg_num_badge" android:gravity="center" android:text="4" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:layout_marginEnd="8dp" />
                           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Câmera de Segurança &amp; Pânico" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
                       </LinearLayout>
-                      <CheckBox android:id="@+id/cbMostrarRec" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ícone flutuante arrastável (segure p/ Pânico GPS)" android:textColor="#FFFFFF" android:textSize="12sp" android:buttonTint="#55A7FF" />
-                      <CheckBox android:id="@+id/cbCamAudio" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gravar áudio junto com o vídeo" android:textColor="#CCCCCC" android:textSize="12sp" android:buttonTint="#55A7FF" />
-                      <CheckBox android:id="@+id/cbCamLoop" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gravação em Loop (apaga vídeos com +2h)" android:textColor="#CCCCCC" android:textSize="12sp" android:buttonTint="#55A7FF" />
+                      <CheckBox android:id="@+id/cbMostrarRec" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ícone flutuante arrastável (segure p/ Pânico GPS)" android:textColor="#FFFFFF" android:textSize="12sp" android:buttonTint="#00A2FF" />
+                      <CheckBox android:id="@+id/cbCamAudio" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gravar áudio junto com o vídeo" android:textColor="#CCCCCC" android:textSize="12sp" android:buttonTint="#00A2FF" />
+                      <CheckBox android:id="@+id/cbCamLoop" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gravação em Loop (apaga vídeos com +2h)" android:textColor="#CCCCCC" android:textSize="12sp" android:buttonTint="#00A2FF" />
                       <RadioGroup android:id="@+id/rgCamLente" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                          <RadioButton android:id="@+id/rbCamFrontal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Frontal" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
-                          <RadioButton android:id="@+id/rbCamTraseira" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Traseira" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
+                          <RadioButton android:id="@+id/rbCamFrontal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Frontal" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
+                          <RadioButton android:id="@+id/rbCamTraseira" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Traseira" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
                       </RadioGroup>
                       <RadioGroup android:id="@+id/rgCamRes" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                          <RadioButton android:id="@+id/rbRes480" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="480p" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
-                          <RadioButton android:id="@+id/rbRes720" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="720p" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
-                          <RadioButton android:id="@+id/rbRes1080" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="1080p" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
+                          <RadioButton android:id="@+id/rbRes480" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="480p" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
+                          <RadioButton android:id="@+id/rbRes720" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="720p" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
+                          <RadioButton android:id="@+id/rbRes1080" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="1080p" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
                       </RadioGroup>
-                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pânico WhatsApp (Número com DDD ou Link do Grupo)" android:textColor="#55A7FF" android:textSize="11sp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" />
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pânico WhatsApp (Número com DDD ou Link do Grupo)" android:textColor="#00A2FF" android:textSize="11sp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" />
                       <EditText android:id="@+id/etPanicoContato" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_input_box" android:padding="8dp" android:hint="Ex: 5571999999999 ou https://chat.whatsapp.com/..." android:textColorHint="#5A6E85" android:textColor="#FFFFFF" android:textSize="13sp" />
                   </LinearLayout>
 
@@ -438,30 +442,30 @@ jobs:
                           <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/bg_num_badge" android:gravity="center" android:text="5" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:layout_marginEnd="8dp" />
                           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Card Flutuante &amp; Farol" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
                       </LinearLayout>
-                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Modo de visualização ao tocar corrida:" android:textColor="#55A7FF" android:textStyle="bold" android:textSize="11sp" />
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Modo de visualização ao tocar corrida:" android:textColor="#00A2FF" android:textStyle="bold" android:textSize="11sp" />
                       <RadioGroup android:id="@+id/rgModoExibicao" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="4dp">
-                          <RadioButton android:id="@+id/rbModoCard" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Card (toque p/ Mapa)" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
-                          <RadioButton android:id="@+id/rbModoMapa" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Somente Mapa (LED)" android:textSize="11sp" android:textColor="#55A7FF" android:buttonTint="#55A7FF" />
+                          <RadioButton android:id="@+id/rbModoCard" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Card (toque p/ Mapa)" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
+                          <RadioButton android:id="@+id/rbModoMapa" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Somente Mapa (LED)" android:textSize="11sp" android:textColor="#00A2FF" android:buttonTint="#00A2FF" />
                       </RadioGroup>
-                      <CheckBox android:id="@+id/cbSugestaoNegocia" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="99 Negocia: mostrar Sugestão de Valor (maior entre KM e Hora)" android:textColor="#55A7FF" android:textSize="12sp" android:buttonTint="#55A7FF" android:layout_marginBottom="4dp" />
+                      <CheckBox android:id="@+id/cbSugestaoNegocia" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="99 Negocia: mostrar Sugestão de Valor (maior entre KM e Hora)" android:textColor="#00A2FF" android:textSize="12sp" android:buttonTint="#00A2FF" android:layout_marginBottom="4dp" />
                       <CheckBox android:id="@+id/cbCardSlim" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Card SLIM (barra de LEDs: verde / amarelo / vermelho)" android:textColor="#00E676" android:textSize="12sp" android:buttonTint="#00E676" android:layout_marginBottom="4dp" />
                       <RadioGroup android:id="@+id/rgTamanhoCard" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="8dp">
-                          <RadioButton android:id="@+id/rbSlim" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Slim" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
-                          <RadioButton android:id="@+id/rbCompacto" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Comp." android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
-                          <RadioButton android:id="@+id/rbNormal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Normal" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
-                          <RadioButton android:id="@+id/rbGrande" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Grande" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
+                          <RadioButton android:id="@+id/rbSlim" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Slim" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
+                          <RadioButton android:id="@+id/rbCompacto" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Comp." android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
+                          <RadioButton android:id="@+id/rbNormal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Normal" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
+                          <RadioButton android:id="@+id/rbGrande" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Grande" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
                       </RadioGroup>
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="6dp">
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp" android:layout_marginEnd="5dp">
-                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R$/km Verde" android:textColor="#55A7FF" android:textSize="10sp" />
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R$/km Verde" android:textColor="#00A2FF" android:textSize="10sp" />
                               <EditText android:id="@+id/etKmVerde" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp" android:layout_marginEnd="5dp">
-                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R$/km Amar." android:textColor="#55A7FF" android:textSize="10sp" />
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R$/km Amar." android:textColor="#00A2FF" android:textSize="10sp" />
                               <EditText android:id="@+id/etKmAmarelo" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp">
-                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R$/h Fixo" android:textColor="#55A7FF" android:textSize="10sp" />
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R$/h Fixo" android:textColor="#00A2FF" android:textSize="10sp" />
                               <EditText android:id="@+id/etHoraVerde" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                       </LinearLayout>
@@ -475,12 +479,12 @@ jobs:
                               <EditText android:id="@+id/etCidadePadrao" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@null" android:inputType="text" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
                           </LinearLayout>
                       </LinearLayout>
-                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Palavras bloqueadas (vírgula)" android:textColor="#55A7FF" android:textStyle="bold" android:textSize="11sp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" />
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Palavras bloqueadas (vírgula)" android:textColor="#00A2FF" android:textStyle="bold" android:textSize="11sp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" />
                       <EditText android:id="@+id/etBloqueiosTexto" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_input_box" android:padding="8dp" android:hint="supermercado, atacado, assai" android:textColorHint="#5A6E85" android:textColor="#FFFFFF" android:textSize="13sp" />
                   </LinearLayout>
 
                   <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnSalvar" android:layout_width="match_parent" android:layout_height="48dp" android:text="SALVAR CONFIGURAÇÕES" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="8dp" />
-                  <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnTestar" android:layout_width="match_parent" android:layout_height="44dp" android:text="TESTAR E POSICIONAR CARD" android:background="@drawable/bg_btn_dark_blue" android:textColor="#55A7FF" android:textStyle="bold" android:layout_marginBottom="8dp" />
+                  <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnTestar" android:layout_width="match_parent" android:layout_height="44dp" android:text="TESTAR E POSICIONAR CARD" android:background="@drawable/bg_btn_neutral" android:textColor="#E6EDF5" android:textStyle="bold" android:layout_marginBottom="8dp" />
                   <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnSairApp" android:layout_width="match_parent" android:layout_height="44dp" android:text="SAIR DO APP (PARAR TUDO)" android:background="@drawable/bg_btn_red" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="10dp" />
                   <TextView android:id="@+id/tvDebugLog" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:text="" />
                   <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:paddingTop="12dp" android:paddingBottom="16dp" android:text="Contato: (71) 98206-5566" android:autoLink="phone" android:linksClickable="true" android:textColor="#8FA3B8" android:textSize="11sp" />
@@ -669,7 +673,7 @@ jobs:
                   ObjectAnimator.ofFloat(logo, "rotationY", -18f, 18f).apply { duration = 1300L; repeatMode = ValueAnimator.REVERSE; repeatCount = ValueAnimator.INFINITE; start() }
                   box.addView(logo)
                   box.addView(TextView(this).apply { text = "CORRIDA CERTA"; setTextColor(Color.parseColor("#00A2FF")); textSize = 26f; setTypeface(null, Typeface.BOLD_ITALIC); setPadding(0, 18, 0, 4) })
-                  box.addView(TextView(this).apply { text = "SUA CORRIDA. SEU LUCRO. • v10.0"; setTextColor(Color.WHITE); textSize = 11f })
+                  box.addView(TextView(this).apply { text = "SUA CORRIDA. SEU LUCRO. • v10.9"; setTextColor(Color.WHITE); textSize = 11f })
                   box.addView(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { isIndeterminate = true; indeterminateDrawable.setColorFilter(Color.parseColor("#00A2FF"), PorterDuff.Mode.SRC_IN); layoutParams = LinearLayout.LayoutParams(500, 24).apply { topMargin = 22 } })
                   root.addView(box, FrameLayout.LayoutParams(-1, -1)); setContentView(root)
                   Handler(Looper.getMainLooper()).postDelayed({ mostrarAnuncioAbertura() }, 1800L)
@@ -1028,8 +1032,9 @@ jobs:
 
               fun calcularCustoCombustivelPorKm(context: Context): Double {
                   val p = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
-                  val consumo = p.getFloat("consumo_kml", 12.0f).toDouble().coerceAtLeast(1.0)
-                  val preco = p.getFloat("preco_comb", 5.80f).toDouble().coerceAtLeast(0.0)
+                  val consumo = p.getFloat("consumo_kml", 12.0f).toDouble()
+                  val preco = p.getFloat("preco_comb", 5.80f).toDouble()
+                  if (consumo <= 0.0 || preco <= 0.0) return 0.0
                   return preco / consumo
               }
 
@@ -1228,7 +1233,7 @@ jobs:
                       put("dia_br", SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR")).format(agora))
                       put("hora", hora); put("valor", d.valor); put("km", d.kmTotal); put("min", d.minTotal)
                       put("rkm", d.reaisPorKm); put("rhora", d.reaisPorHora); put("liq", d.lucroLiquido)
-                      put("origem", d.origem); put("destino", d.destino); put("status", "Não feita")
+                      put("origem", d.origem); put("destino", d.destino); put("status", "Não feita"); put("aceita", false)
                       put("app", d.appOrigem); put("lat", lat); put("lng", lng)
                   }
                   val arr = JSONArray(prefs.getString("historico_corridas", "[]"))
@@ -1850,7 +1855,7 @@ jobs:
                       val notaMin = prefs.getFloat("nota_minima", 4.75f).toDouble()
                       val usarDinamica = prefs.getBoolean("usar_meta_dinamica", true)
                       val horaVerde = if (usarDinamica) RatoStorage.obterAlvoHoraEstavel(context) else prefs.getFloat("hora_verde", 50.0f).toDouble()
-                      val tempo = prefs.getInt("tempo_card", 15).coerceIn(3, 300)
+                      val tempo = if (forcarTeste) 60 else prefs.getInt("tempo_card", 15).coerceIn(3, 300)
                       val tam = prefs.getInt("tamanho_card", 3)
                       val somenteMapa = prefs.getBoolean("modo_somente_mapa", false)
                       val usarSugestaoNegocia = prefs.getBoolean("sugestao_negocia", true)
@@ -1901,7 +1906,7 @@ jobs:
                           val kmCor = when { kmVerdeOk -> verde; kmAmareloOk -> amarelo; else -> vermelho }
                           val horaCor = when { dados.minTotal == 0 -> Color.WHITE; horaVerdeOk -> verde; else -> vermelho }
                           val lucroCor = if (dados.lucroLiquido > 0.0) verde else vermelho
-                          mostrarCardSlim(dados, corLed, kmCor, horaCor, lucroCor, alertaTexto, tempo, endMapa, forcarTeste)
+                          mostrarCardSlim(dados, corLed, kmCor, horaCor, lucroCor, alertaTexto, tempo, endMapa, assinaturaCard, forcarTeste)
                           return@post
                       }
 
@@ -2019,7 +2024,7 @@ jobs:
 
 
               @SuppressLint("ClickableViewAccessibility")
-              fun mostrarCardSlim(dados: DadosCorrida, corLed: Int, kmCor: Int, horaCor: Int, lucroCor: Int, alertaTexto: String, tempo: Int, endMapa: String, forcarTeste: Boolean = false) {
+              fun mostrarCardSlim(dados: DadosCorrida, corLed: Int, kmCor: Int, horaCor: Int, lucroCor: Int, alertaTexto: String, tempo: Int, endMapa: String, assinaturaCard: String = "", forcarTeste: Boolean = false) {
                   if ((suspensoPorBanco && !forcarTeste) || !Settings.canDrawOverlays(context)) return
                   handler.post {
                       if (suspensoPorBanco && !forcarTeste) return@post
@@ -2126,7 +2131,7 @@ jobs:
                       tvHora.setShadowLayer(12f, 0f, 0f, horaCor)
 
                       view.findViewById<View>(R.id.btnSlimX).setOnClickListener {
-                          RatoAccessibilityService.instancia?.marcarCardFechado(dados.appOrigem, "")
+                          RatoAccessibilityService.instancia?.marcarCardFechado(dados.appOrigem, assinaturaCard)
                           removerTudo()
                       }
 
@@ -2456,6 +2461,7 @@ jobs:
                   }
               }
 
+              fun fecharCardOferta() { handler.post { removerCardInterno() } }
               fun removerTudo() { handler.post { removerCardInterno(); removerMapaInterno() } }
               fun removerMapa() { handler.post { removerMapaInterno() } }
               private fun removerCardInterno() {
@@ -2474,6 +2480,7 @@ jobs:
           cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/RatoAccessibilityService.kt
           package br.com.etechsolutions.corridacerta
           import android.Manifest
+          import android.app.AlertDialog
           import android.accessibilityservice.AccessibilityService
           import android.content.Context
           import android.content.pm.PackageManager
@@ -2486,6 +2493,7 @@ jobs:
           import android.os.Handler
           import android.os.Looper
           import android.view.Display
+          import android.view.WindowManager
           import android.view.accessibility.AccessibilityEvent
           import android.view.accessibility.AccessibilityNodeInfo
           import androidx.core.content.ContextCompat
@@ -2524,6 +2532,13 @@ jobs:
               private var ultimoOcrMs = 0L
               private var ocrEmAndamento = false
               private var ultimoPacote = ""
+              private var eventosSemOferta = 0
+              private var dialogoAceiteAberto = false
+              private var ultimaConfirmacaoAceiteMs = 0L
+              private var candidatoGanhoUber = -1.0
+              private var candidatoGanho99 = -1.0
+              private var repeticoesGanhoUber = 0
+              private var repeticoesGanho99 = 0
               private var locManager: LocationManager? = null
 
               private var panicoPendenteMsg: String? = null
@@ -2585,7 +2600,7 @@ jobs:
                       if (ehAppCorrida(pkgAtual)) {
                           ultimoPacote = pkgAtual
                           overlayManager.definirSuspensoPorBanco(false)
-                          if (!overlayManager.isCardVisivel() && RatoStorage.temAcessoLiberado(this@RatoAccessibilityService) && agora - ultimoAcessSucessoMs > 3200L) dispararOcr()
+                          if (!overlayManager.isCardVisivel() && RatoStorage.temAcessoLiberado(this@RatoAccessibilityService) && agora - ultimoAcessSucessoMs > 1200L) dispararOcr()
                       } else {
                           // Fora do Uber/99 não captura tela nem desativa a Acessibilidade.
                           // Ao voltar para um app de corrida, retoma automaticamente.
@@ -2594,7 +2609,7 @@ jobs:
                           assinaturaCandidata = ""
                           leiturasCandidata = 0
                       }
-                      handler.postDelayed(this, 1100L)
+                      handler.postDelayed(this, 450L)
                   }
               }
 
@@ -2622,7 +2637,7 @@ jobs:
                   instancia = this
                   overlayManager = OverlayManager.getInstance(this)
                   if (RatoStorage.isAppEncerrado(this)) { encerrarCompletamente(); return }
-                  salvarLog("Corrida Certa v10.0 (pré-busca de destino + Slim LED arredondado) conectado!")
+                  salvarLog("Corrida Certa v10.9 conectado — leitura otimizada e validação de tempo")
                   overlayManager.atualizarWidgetMeta(forcar = true)
                   overlayManager.atualizarBotaoRec()
                   iniciarGps()
@@ -2778,10 +2793,14 @@ jobs:
 
               override fun onAccessibilityEvent(event: AccessibilityEvent?) {
                   val agoraEv = System.currentTimeMillis()
-                  if (agoraEv - ultimoEventoProcMs < 200L) return
+                  if (agoraEv - ultimoEventoProcMs < 120L) return
                   ultimoEventoProcMs = agoraEv
                   if (RatoStorage.isAppEncerrado(this) || !RatoStorage.temAcessoLiberado(this)) return
                   val pkgAtivo = try { rootInActiveWindow?.packageName?.toString().orEmpty() } catch (_: Exception) { "" }
+                  if ((panicoPendenteMsg != null || midiaPendente) && pkgAtivo.contains("whatsapp", true)) {
+                      tentarEnviarWhatsApp(rootInActiveWindow)
+                      return
+                  }
                   // Só processa a janela em primeiro plano do Uber Driver ou 99 Motorista.
                   if (!ehAppCorrida(pkgAtivo)) {
                       overlayManager.definirSuspensoPorBanco(true)
@@ -2790,7 +2809,6 @@ jobs:
                   }
                   ultimoPacote = pkgAtivo
                   overlayManager.definirSuspensoPorBanco(false)
-                  if (overlayManager.isCardVisivel()) return
                   val textos = mutableListOf<String>()
                   var cardIsolado: List<String>? = null
                   var coletouDeJanelas = false
@@ -2817,17 +2835,107 @@ jobs:
                   }
                   val listaGeral = textos.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
                   if (listaGeral.isEmpty()) return
+                  if (overlayManager.isCardVisivel()) {
+                      monitorarOfertaAberta(listaGeral)
+                      return
+                  }
+                  eventosSemOferta = 0
                   lerGanhosPlataformas(listaGeral)
                   val sucesso = cardIsolado?.let { processar(it, "ACESS-RADAR", jaIsolado = true) }
                       ?: processar(listaGeral, "ACESS", jaIsolado = false)
                   if (sucesso) ultimoAcessSucessoMs = System.currentTimeMillis()
-                  else if (System.currentTimeMillis() - ultimoAcessSucessoMs > 2800L) dispararOcr()
+                  else if (System.currentTimeMillis() - ultimoAcessSucessoMs > 1200L) dispararOcr()
+              }
+
+              private fun monitorarOfertaAberta(linhas: List<String>) {
+                  val texto = linhas.joinToString(" ").lowercase(Locale.ROOT)
+                  val eh99 = detectarPlataforma(ultimoPacote) == "99"
+                  val aceitou = if (eh99) texto.contains("chegue antes de") else texto.contains("encontro com")
+                  if (aceitou) {
+                      eventosSemOferta = 0
+                      val agora = System.currentTimeMillis()
+                      if (agora - ultimaConfirmacaoAceiteMs > 12_000L) {
+                          ultimaConfirmacaoAceiteMs = agora
+                          confirmarUltimaCorridaAceita(if (eh99) "99" else "Uber")
+                      }
+                      overlayManager.fecharCardOferta()
+                      return
+                  }
+                  val gatilhoOferta = if (eh99) {
+                      texto.contains("aceitar por") || Regex("\\b[0-9]{1,4}\\s*corridas\\b").containsMatchIn(texto)
+                  } else {
+                      texto.contains("tenho interesse") || Regex("\\baceitar\\b").containsMatchIn(texto)
+                  }
+                  if (gatilhoOferta) {
+                      eventosSemOferta = 0
+                  } else {
+                      eventosSemOferta++
+                      // Duas mudanças consecutivas de tela sem o botão da oferta indicam
+                      // que o motorista fechou, aceitou ou saiu da oferta.
+                      if (eventosSemOferta >= 2) {
+                          overlayManager.fecharCardOferta()
+                          eventosSemOferta = 0
+                      }
+                  }
+              }
+
+              private fun confirmarUltimaCorridaAceita(plataforma: String) {
+                  if (dialogoAceiteAberto) return
+                  dialogoAceiteAberto = true
+                  try {
+                      val dialogo = AlertDialog.Builder(this)
+                          .setTitle("Corrida aceita?")
+                          .setMessage("O Corrida Certa identificou que você saiu da oferta do $plataforma e iniciou a navegação. A última corrida foi aceita?")
+                          .setPositiveButton("Sim, foi aceita") { d, _ ->
+                              marcarUltimaCorridaAceita(plataforma)
+                              d.dismiss()
+                          }
+                          .setNegativeButton("Não") { d, _ -> d.dismiss() }
+                          .setOnDismissListener { dialogoAceiteAberto = false }
+                          .create()
+                      dialogo.window?.setType(if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE)
+                      dialogo.show()
+                      dialogo.window?.setType(if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE)
+                  } catch (_: Exception) {
+                      dialogoAceiteAberto = false
+                      salvarLog("Não foi possível exibir confirmação de corrida aceita")
+                  }
+              }
+
+
+              private fun marcarUltimaCorridaAceita(plataforma: String) {
+                  try {
+                      val prefs = getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
+                      val arr = org.json.JSONArray(prefs.getString("historico_corridas", "[]") ?: "[]")
+                      if (arr.length() == 0) return
+                      val obj = arr.optJSONObject(0) ?: return
+                      if (!obj.optString("app", "").equals(plataforma, true)) return
+                      val statusAnterior = obj.optString("status", "Não feita")
+                      obj.put("status", "Feita")
+                      obj.put("aceita", true)
+                      val jornada = org.json.JSONArray(prefs.getString("jornada_corridas", "[]") ?: "[]")
+                      for (i in 0 until jornada.length()) {
+                          val jo = jornada.optJSONObject(i) ?: continue
+                          if (jo.optString("data") == obj.optString("data") && jo.optString("app") == obj.optString("app") &&
+                              kotlin.math.abs(jo.optDouble("valor") - obj.optDouble("valor")) < 0.01 &&
+                              jo.optString("origem") == obj.optString("origem") && jo.optString("destino") == obj.optString("destino")) {
+                              jo.put("status", "Feita"); jo.put("aceita", true)
+                          }
+                      }
+                      prefs.edit().putString("historico_corridas", arr.toString()).putString("jornada_corridas", jornada.toString()).apply()
+                      val hoje = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                      if (statusAnterior != "Feita" && obj.optString("dia_iso") == hoje) {
+                          RatoStorage.somarAtingido(this, obj.optDouble("valor", 0.0), plataforma)
+                          overlayManager.atualizarWidgetMeta(forcar = true)
+                      }
+                      salvarLog("Corrida $plataforma marcada como feita (status anterior: $statusAnterior)")
+                  } catch (e: Exception) { salvarLog("Falha ao marcar corrida aceita: ${e.message}") }
               }
 
               private fun dispararOcr() {
                   if (overlayManager.isSuspensoPorBanco() || Build.VERSION.SDK_INT < Build.VERSION_CODES.R || overlayManager.isCardVisivel() || RatoStorage.isAppEncerrado(this)) return
                   val agora = System.currentTimeMillis()
-                  if (ocrEmAndamento || (agora - ultimoOcrMs) < 1200L) return   // [OTIMIZACAO] janela menor + dedupe
+                  if (ocrEmAndamento || (agora - ultimoOcrMs) < 500L) return   // [OTIMIZACAO] janela menor + dedupe
                   ocrEmAndamento = true; ultimoOcrMs = agora
                   try {
                       takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
@@ -2898,10 +3006,7 @@ jobs:
                           val v = rVal.find(l)?.groupValues?.get(1)?.replace(",", ".")?.toDoubleOrNull()
                           if (v != null && v in 0.0..5000.0) {
                               val atualUber = getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).getFloat("ganho_uber_dia", 0f).toDouble()
-                              if (kotlin.math.abs(v - atualUber) > 0.01) {
-                                  RatoStorage.atualizarGanhoPlataforma(this, "Uber", v)
-                                  overlayManager.atualizarWidgetMeta(forcar = false)
-                              }
+                              confirmarGanhoEstavel("Uber", v, atualUber)
                               break
                           }
                       }
@@ -2925,10 +3030,36 @@ jobs:
                       }
                       if (valor99 != null) {
                           val atual99 = getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).getFloat("ganho_99_dia", 0f).toDouble()
-                          if (kotlin.math.abs(valor99 - atual99) > 0.01) {
-                              RatoStorage.atualizarGanhoPlataforma(this, "99", valor99)
-                              overlayManager.atualizarWidgetMeta(forcar = false)
-                          }
+                          confirmarGanhoEstavel("99", valor99, atual99)
+                      }
+                  }
+              }
+
+              private fun confirmarGanhoEstavel(plataforma: String, valor: Double, atual: Double) {
+                  if (!valor.isFinite() || valor !in 0.0..5000.0 || kotlin.math.abs(valor - atual) < 0.01) {
+                      if (plataforma == "99") { candidatoGanho99 = -1.0; repeticoesGanho99 = 0 }
+                      else { candidatoGanhoUber = -1.0; repeticoesGanhoUber = 0 }
+                      return
+                  }
+                  if (plataforma == "99") {
+                      if (kotlin.math.abs(candidatoGanho99 - valor) < 0.01) repeticoesGanho99++
+                      else { candidatoGanho99 = valor; repeticoesGanho99 = 1 }
+                      if (repeticoesGanho99 >= 2) {
+                          RatoStorage.atualizarGanhoPlataforma(this, "99", valor)
+                          overlayManager.atualizarWidgetMeta(forcar = false)
+                          candidatoGanho99 = -1.0; repeticoesGanho99 = 0
+                      } else {
+                          ultimoHashOcr = 0
+                      }
+                  } else {
+                      if (kotlin.math.abs(candidatoGanhoUber - valor) < 0.01) repeticoesGanhoUber++
+                      else { candidatoGanhoUber = valor; repeticoesGanhoUber = 1 }
+                      if (repeticoesGanhoUber >= 2) {
+                          RatoStorage.atualizarGanhoPlataforma(this, "Uber", valor)
+                          overlayManager.atualizarWidgetMeta(forcar = false)
+                          candidatoGanhoUber = -1.0; repeticoesGanhoUber = 0
+                      } else {
+                          ultimoHashOcr = 0
                       }
                   }
               }
@@ -2943,6 +3074,7 @@ jobs:
                   val idxCorridas99 = linhas.indexOfFirst { it.contains("corridas", true) || it.contains("Negocia", true) }
                   val idxInteresse = linhas.indexOfFirst { it.contains("Tenho interesse", true) }
                   val idxAceitar = linhas.indexOfFirst { it.equals("Aceitar", true) || it.contains("Aceitar por", true) }
+                  val idxAceitarPor = linhas.indexOfFirst { it.contains("Aceitar por", true) }
                   val eh99 = detectarPlataforma(ultimoPacote) == "99"
                   val temValorOferta99 = linhas.indices.any { i ->
                       val anterior = if (i > 0) linhas[i - 1] else ""
@@ -2952,7 +3084,9 @@ jobs:
                   }
                   val temDistanciaOferta99 = linhas.any { l -> (REGEX_KM.containsMatchIn(l) || REGEX_M.containsMatchIn(l)) && !l.contains("/km", true) }
                   val oferta99Estruturada = eh99 && temValorOferta99 && temDistanciaOferta99
-                  if (!jaIsolado && idxTop == -1 && idxCorridas99 == -1 && idxInteresse == -1 && idxAceitar == -1 && !oferta99Estruturada) {
+                  val notaComCorridas = linhas.any { Regex("\\b[0-9]{1,4}\\s*corridas\\b", RegexOption.IGNORE_CASE).containsMatchIn(it) }
+                  val oferta99ComGatilhoAlternativo = eh99 && (idxAceitarPor != -1 || notaComCorridas) && temValorOferta99 && temDistanciaOferta99
+                  if (!jaIsolado && idxTop == -1 && idxCorridas99 == -1 && idxInteresse == -1 && idxAceitar == -1 && !oferta99Estruturada && !oferta99ComGatilhoAlternativo) {
                       assinaturaCandidata = ""
                       leiturasCandidata = 0
                       return false
@@ -2962,6 +3096,7 @@ jobs:
                       jaIsolado -> linhas
                       idxTop != -1 -> linhas.subList(idxTop, linhas.size)
                       idxCorridas99 != -1 -> linhas.subList(maxOf(0, idxCorridas99 - 6), linhas.size)
+                      idxAceitarPor != -1 -> linhas.subList(maxOf(0, idxAceitarPor - 14), linhas.size)
                       idxInteresse != -1 -> {
                           val start = maxOf(0, idxInteresse - 14)
                           val sub = linhas.subList(start, idxInteresse + 1)
@@ -2982,18 +3117,20 @@ jobs:
                   val appCard = if (dados.appOrigem.isNotBlank()) dados.appOrigem else "App"
                   val agora = System.currentTimeMillis()
 
-                  // Aguarda duas leituras consistentes antes de abrir o card; isso evita
-                  // mostrar ofertas enquanto o Uber/99 ainda está montando a tela.
-                  if (ass != assinaturaCandidata) {
-                      assinaturaCandidata = ass
-                      leiturasCandidata = 1
-                      ultimoHashOcr = 0 // permite confirmar a mesma tela na próxima varredura
-                      return true
-                  }
-                  leiturasCandidata++
-                  if (leiturasCandidata < 2) {
-                      ultimoHashOcr = 0
-                      return true
+                  // Leitura completa via Acessibilidade abre na 1ª leitura; OCR mantém dupla confirmação.
+                  val leituraAcessCompleta = orig.startsWith("ACESS") && dados.valor >= 4.0 && dados.kmTotal > 0.0 && dados.minTotal > 0 && (dados.destino.isNotBlank() || jaIsolado)
+                  if (!leituraAcessCompleta) {
+                      if (ass != assinaturaCandidata) {
+                          assinaturaCandidata = ass
+                          leiturasCandidata = 1
+                          ultimoHashOcr = 0 // permite confirmar a mesma tela na próxima varredura
+                          return true
+                      }
+                      leiturasCandidata++
+                      if (leiturasCandidata < 2) {
+                          ultimoHashOcr = 0
+                          return true
+                      }
                   }
 
                   val destinoNormalizado = dados.destino.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
@@ -3049,7 +3186,9 @@ jobs:
                           low.contains("incluído") || low.contains("incluido") ||
                           low.contains("dinâmica") || low.contains("dinamica") ||
                           low.contains("corrida longa") || low.contains("espera") ||
-                          low.contains("aceitar por")) return null
+                          low.contains("aceitar por") || low.contains("★") ||
+                          low.contains("avalia") || low.contains("nota") ||
+                          low.contains("(") || low.contains(")")) return null
 
                       // Aceita preço isolado com ou sem R$, inclusive valores com
                       // uma casa decimal, comuns em algumas telas e leituras.
@@ -3077,6 +3216,10 @@ jobs:
                   if (valor == null) {
                       for (i in linhas.indices) {
                           val v = linhaValidaPreco(i) ?: continue
+                          val ant = if (i > 0) linhas[i - 1].lowercase() else ""
+                          val seg = if (i < linhas.lastIndex) linhas[i + 1].lowercase() else ""
+                          val pareceNota = v in 4.0..5.0 && (ant.contains("★") || seg.contains("★") || ant.contains("corridas") || seg.contains("corridas"))
+                          if (pareceNota) continue
                           valor = v
                           idxValor = i
                           break
@@ -3104,7 +3247,7 @@ jobs:
                   var i = idxValor + 1
                   val limiteBusca = minOf(linhas.size, idxValor + 14)
 
-                  while (i < limiteBusca && idxsTrechos.size < 2) {
+                  while (i < limiteBusca && idxsTrechos.size < 3) {
                       val l = linhas[i]
                       val low = l.lowercase()
                       if (low.contains("aceitar") || low.contains("tenho interesse")) break
@@ -3163,7 +3306,7 @@ jobs:
                       }
                   }
 
-                  if (km <= 0.0 || idxsTrechos.isEmpty()) return null
+                  if (km <= 0.0 || min <= 0 || idxsTrechos.isEmpty()) return null
 
                   var nota = 0.0
                   for (k in (idxValor + 1) until linhas.size) {
@@ -3241,6 +3384,7 @@ jobs:
 
           class HistoricoActivity : AppCompatActivity() {
               private var diaSelecionadoIso: String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+              private var somenteAceitas: Boolean = false
 
               override fun onCreate(s: Bundle?) { super.onCreate(s); carregar() }
 
@@ -3319,13 +3463,20 @@ jobs:
                   }
                   navDia.addView(btnPrev); navDia.addView(tvDiaAtual); navDia.addView(btnNext)
                   root.addView(navDia)
+                  root.addView(AppCompatButton(this).apply {
+                      text = if (somenteAceitas) "Mostrar todas as corridas" else "Filtrar: somente corridas aceitas"
+                      isAllCaps = false; textSize = 12f; setTextColor(Color.WHITE)
+                      setBackgroundResource(R.drawable.bg_btn_dark_blue)
+                      layoutParams = LinearLayout.LayoutParams(-1, 88).apply { bottomMargin = 10 }
+                      setOnClickListener { somenteAceitas = !somenteAceitas; carregar() }
+                  })
 
                   val corridasDoDia = mutableListOf<Pair<Int, JSONObject>>()
                   var somaValor = 0.0
                   var somaKm = 0.0
                   for (i in 0 until arr.length()) {
                       val o = arr.getJSONObject(i)
-                      if (extrairDiaIso(o) == diaSelecionadoIso) {
+                      if (extrairDiaIso(o) == diaSelecionadoIso && (!somenteAceitas || o.optBoolean("aceita", false) || o.optString("status") == "Aceita" || o.optString("status") == "Feita")) {
                           corridasDoDia.add(i to o)
                           somaValor += o.optDouble("valor", 0.0)
                           somaKm += o.optDouble("km", 0.0)
@@ -3377,6 +3528,7 @@ jobs:
                   val om = OverlayManager.getInstance(this)
                   for ((idxOriginal, o) in corridasDoDia) {
                       val st = o.optString("status", "Não feita")
+                      val ehFeita = st == "Feita" || st == "Aceita"
                       val orig = o.optString("origem", "")
                       val dest = o.optString("destino", "")
                       val valC = o.optDouble("valor", 0.0)
@@ -3395,7 +3547,7 @@ jobs:
                       })
                       topo.addView(TextView(this).apply {
                           text = st; textSize = 10f; setTypeface(null, Typeface.BOLD); setTextColor(Color.WHITE)
-                          setBackgroundResource(if (st == "Feita") R.drawable.bg_btn_blue else R.drawable.bg_btn_red)
+                          setBackgroundResource(if (ehFeita) R.drawable.bg_btn_blue else R.drawable.bg_btn_red)
                           setPadding(16, 6, 16, 6)
                       })
                       card.addView(topo)
@@ -3412,13 +3564,14 @@ jobs:
 
                       val linhaBotoes1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 6 } }
                       linhaBotoes1.addView(AppCompatButton(this).apply {
-                          text = if (st == "Feita") "Marcar Não Feita" else "Marcar Feita"
+                          text = if (ehFeita) "Marcar Não Feita" else "Marcar Feita"
                           isAllCaps = false; textSize = 11f; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD)
-                          setBackgroundResource(if (st == "Feita") R.drawable.bg_btn_dark_blue else R.drawable.bg_btn_blue)
+                          setBackgroundResource(if (ehFeita) R.drawable.bg_btn_dark_blue else R.drawable.bg_btn_blue)
                           layoutParams = LinearLayout.LayoutParams(0, 82, 1f).apply { marginEnd = 6 }
                           setOnClickListener {
-                              val virouFeita = st != "Feita"
+                              val virouFeita = !ehFeita
                               o.put("status", if (virouFeita) "Feita" else "Não feita")
+                              o.put("aceita", virouFeita)
                               val jornada = JSONArray(prefs.getString("jornada_corridas", "[]"))
                               for (j in 0 until jornada.length()) {
                                   val jo = jornada.optJSONObject(j) ?: continue
@@ -3426,7 +3579,10 @@ jobs:
                                       jo.optString("app") == o.optString("app") &&
                                       kotlin.math.abs(jo.optDouble("valor") - o.optDouble("valor")) < 0.01 &&
                                       jo.optString("origem") == o.optString("origem") && jo.optString("destino") == o.optString("destino")
-                                  if (mesma) jo.put("status", if (virouFeita) "Feita" else "Não feita")
+                                  if (mesma) {
+                                      jo.put("status", if (virouFeita) "Feita" else "Não feita")
+                                      jo.put("aceita", virouFeita)
+                                  }
                               }
                               prefs.edit().putString("historico_corridas", arr.toString()).putString("jornada_corridas", jornada.toString()).apply()
                               val hoje = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
@@ -3444,7 +3600,7 @@ jobs:
                           setOnClickListener {
                               // Se a corrida excluída já estava concluída hoje, desconta seu valor da meta.
                               val hoje = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-                              if (o.optString("dia_iso") == hoje && st == "Feita") {
+                              if (o.optString("dia_iso") == hoje && ehFeita) {
                                   RatoStorage.somarAtingido(this@HistoricoActivity, -valC, appOrigem)
                               }
                               val novoArr = JSONArray()
@@ -3989,7 +4145,8 @@ jobs:
                   val corridasAnaliseHistorica = org.json.JSONArray()
                   for (i in 0 until historicoHoje.length()) {
                       val corrida = historicoHoje.optJSONObject(i) ?: continue
-                      if (corrida.optString("status") == "Feita") {
+                      val stC = corrida.optString("status")
+                      if (stC == "Feita" || stC == "Aceita" || corrida.optBoolean("aceita", false)) {
                           corridasAnaliseHistorica.put(corrida)
                           if (corrida.optString("dia_iso") == hojeIsoRelatorio) corridasConcluidasHoje.put(corrida)
                       }
@@ -4008,11 +4165,11 @@ jobs:
                   if (RatoStorage.getEstadoJornada(this) == "ATIVA") {
                       acumMs += (System.currentTimeMillis() - prefs.getLong("jornada_inicio_ms", System.currentTimeMillis())).coerceAtLeast(0L)
                   }
-                  val horasTrab = (acumMs / 3_600_000.0).coerceAtLeast(0.05)
-                  val fatHora = bruto / horasTrab
+                  val horasTrab = if (acumMs >= 60_000L) acumMs / 3_600_000.0 else 0.0
+                  val fatHora = if (horasTrab > 0.0) bruto / horasTrab else 0.0
                   val fatKm = if (kmRod > 0.1) bruto / kmRod else 0.0
-                  val custoHora = custoTotal / horasTrab
-                  val lucroHora = liquido / horasTrab
+                  val custoHora = if (horasTrab > 0.0) custoTotal / horasTrab else 0.0
+                  val lucroHora = if (horasTrab > 0.0) liquido / horasTrab else 0.0
                   val lucroKm = if (kmRod > 0.1) liquido / kmRod else 0.0
                   val tempoFormatado = RatoStorage.formatMinToHHMM((acumMs / 60_000L).toInt()).replace(":", "h ") + "m"
 
@@ -4548,7 +4705,7 @@ jobs:
               override fun onResume() {
                   super.onResume()
                   val prefs = getSharedPreferences("rato_prefs", MODE_PRIVATE)
-                  tvLicenca.text = "v10.7 • Gratuito e livre"
+                  tvLicenca.text = "v10.9 • Gratuito e livre"
                   etAtingido.setText(RatoStorage.formatMoeda(prefs.getFloat("atingido_dia", 0f).toDouble()))
                   findViewById<EditText>(R.id.etMetaDia).setText(RatoStorage.formatMoeda(prefs.getFloat("meta_dia", 500f).toDouble()))
                   tvLog.text = prefs.getString("ultimo_log", "Aguardando leitura...")
@@ -4582,7 +4739,7 @@ jobs:
       - name: Publicar AAB e APK no GitHub Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: CorridaCerta-v10.7-PlayStore-AAB
+          name: CorridaCerta-v10.9-PlayStore-AAB
           path: |
             app/build/outputs/bundle/release/app-release.aab
             app/build/outputs/apk/debug/app-debug.apk
