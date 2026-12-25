@@ -91,8 +91,8 @@ jobs:
                   applicationId = "br.com.etechsolutions.corridacerta"
                   minSdk = 26
                   targetSdk = 36
-                  versionCode = 42
-                  versionName = "10.7"
+                  versionCode = 43
+                  versionName = "10.8"
               }
               signingConfigs {
                   create("release") {
@@ -215,7 +215,7 @@ jobs:
           EOF
 
           cat << 'EOF' > app/src/main/res/drawable/bg_card_ui.xml
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#0C1322"/><stroke android:width="1.5dp" android:color="#00A2FF"/><corners android:radius="18dp"/></shape>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#111B2E"/><stroke android:width="1dp" android:color="#263A58"/><corners android:radius="18dp"/></shape>
           EOF
 
           cat << 'EOF' > app/src/main/res/drawable/bg_overlay_slim.xml
@@ -227,15 +227,15 @@ jobs:
           EOF
 
           cat << 'EOF' > app/src/main/res/drawable/bg_input_box.xml
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#0A101D"/><stroke android:width="1dp" android:color="#6600A2FF"/><corners android:radius="12dp"/></shape>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#0D1728"/><stroke android:width="1dp" android:color="#263A58"/><corners android:radius="12dp"/></shape>
           EOF
 
           cat << 'EOF' > app/src/main/res/drawable/bg_btn_blue.xml
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><gradient android:startColor="#00C6FF" android:endColor="#0072FF" android:angle="270"/><stroke android:width="1dp" android:color="#80D8FF"/><corners android:radius="24dp"/></shape>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><gradient android:startColor="#3298FF" android:endColor="#2459E8" android:angle="270"/><stroke android:width="1dp" android:color="#579BFF"/><corners android:radius="14dp"/></shape>
           EOF
 
           cat << 'EOF' > app/src/main/res/drawable/bg_btn_dark_blue.xml
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#0E1726"/><stroke android:width="1.3dp" android:color="#00A2FF"/><corners android:radius="22dp"/></shape>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#192943"/><stroke android:width="1dp" android:color="#314968"/><corners android:radius="18dp"/></shape>
           EOF
 
           cat << 'EOF' > app/src/main/res/drawable/bg_btn_red.xml
@@ -312,24 +312,25 @@ jobs:
 
           cat << 'EOF' > app/src/main/res/layout/activity_main.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#060A12" android:padding="12dp">
+          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#070B16" android:padding="12dp">
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
 
                   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="4dp" android:layout_marginBottom="6dp">
                       <ImageView android:id="@+id/ivHeaderLogo" android:layout_width="58dp" android:layout_height="58dp" android:background="@drawable/bg_input_box" android:padding="4dp" android:scaleType="centerCrop" android:layout_marginEnd="10dp" />
                       <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CORRIDA" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold|italic" />
-                          <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CERTA" android:textColor="#00A2FF" android:textSize="26sp" android:textStyle="bold|italic" android:layout_marginTop="-6dp" />
+                          <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CERTA" android:textColor="#55A7FF" android:textSize="26sp" android:textStyle="bold|italic" android:layout_marginTop="-6dp" />
                           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="SUA CORRIDA. SEU LUCRO." android:textColor="#A0B4CC" android:textSize="9sp" android:letterSpacing="0.12" />
                       </LinearLayout>
                   </LinearLayout>
 
-                  <TextView android:id="@+id/tvStatusLicenca" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="v10.7 • Gratuito e livre" android:background="@drawable/bg_input_box" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:padding="6dp" android:layout_marginBottom="10dp" />
+                  <TextView android:id="@+id/tvStatusLicenca" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="v10.8 • Gratuito e livre" android:background="@drawable/bg_input_box" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:padding="6dp" android:layout_marginBottom="10dp" />
+                  <TextView android:id="@+id/tvStatusJornada" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Jornada parada" android:textColor="#F4C542" android:textSize="12sp" android:textStyle="bold" android:background="@drawable/bg_input_box" android:padding="9dp" android:layout_marginBottom="10dp" />
 
                   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="6dp">
                       <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnHistorico" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="Histórico" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="5dp" />
                       <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnMapaBloqueio" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="Bloqueios" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="5dp" />
-                      <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnRelatorio" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="Desempenho" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#00A2FF" android:textStyle="bold" />
+                      <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnRelatorio" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="Desempenho" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#55A7FF" android:textStyle="bold" />
                   </LinearLayout>
                   <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnMetaMensal" android:layout_width="match_parent" android:layout_height="40dp" android:text="ORGANIZADOR DE META MENSAL &amp; CUSTOS" android:textAllCaps="false" android:textSize="12sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#00E676" android:textStyle="bold" android:layout_marginBottom="12dp" />
                   <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnVoos" android:layout_width="match_parent" android:layout_height="42dp" android:text="CHEGADAS DE VOOS • AEROPORTO" android:textAllCaps="false" android:textSize="13sp" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="12dp" />
@@ -343,7 +344,7 @@ jobs:
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
                           <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPermissaoOverlay" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="Sobrepor" android:textAllCaps="false" android:textSize="11sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#FFFFFF" android:layout_marginEnd="4dp" />
                           <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPermissaoAcessibilidade" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="Acessib." android:textAllCaps="false" android:textSize="11sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#FFFFFF" android:layout_marginEnd="4dp" />
-                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPermissaoCamGps" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="Câm+GPS" android:textAllCaps="false" android:textSize="11sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#00A2FF" />
+                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPermissaoCamGps" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="Câm+GPS" android:textAllCaps="false" android:textSize="11sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#55A7FF" />
                       </LinearLayout>
                   </LinearLayout>
 
@@ -352,7 +353,6 @@ jobs:
                           <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/bg_num_badge" android:gravity="center" android:text="2" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:layout_marginEnd="8dp" />
                           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Jornada, Hodômetro GPS &amp; Gastos" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
                       </LinearLayout>
-                      <TextView android:id="@+id/tvStatusJornada" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Jornada parada" android:textColor="#00A2FF" android:textSize="12sp" android:layout_marginBottom="8dp" />
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="6dp">
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp" android:layout_marginEnd="5dp">
                               <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Meta (R$)" android:textColor="#A0B4CC" android:textSize="10sp" />
@@ -363,12 +363,12 @@ jobs:
                               <EditText android:id="@+id/etHorasDia" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:hint="10:00" android:inputType="time" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp">
-                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Atingido (R$)" android:textColor="#00A2FF" android:textSize="10sp" />
-                              <EditText android:id="@+id/etAtingidoDia" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#00A2FF" android:textStyle="bold" android:textSize="15sp" />
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Atingido (R$)" android:textColor="#55A7FF" android:textSize="10sp" />
+                              <EditText android:id="@+id/etAtingidoDia" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#55A7FF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                       </LinearLayout>
-                      <CheckBox android:id="@+id/cbMostrarMetaTela" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bolha flutuante arrastável (toque p/ KM/Lucro, arraste p/ mover)" android:textColor="#FFFFFF" android:textSize="12sp" android:buttonTint="#00A2FF" />
-                      <CheckBox android:id="@+id/cbUsarMetaDinamica" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Usar ganho-alvo variável por hora (marcado)" android:textColor="#00A2FF" android:textSize="12sp" android:buttonTint="#00A2FF" />
+                      <CheckBox android:id="@+id/cbMostrarMetaTela" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bolha flutuante arrastável (toque p/ KM/Lucro, arraste p/ mover)" android:textColor="#FFFFFF" android:textSize="12sp" android:buttonTint="#55A7FF" />
+                      <CheckBox android:id="@+id/cbUsarMetaDinamica" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Usar ganho-alvo variável por hora (marcado)" android:textColor="#55A7FF" android:textSize="12sp" android:buttonTint="#55A7FF" />
                       <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Marcado: o alvo R$/h é calculado automaticamente pela meta e pelo tempo restante da jornada. Desmarcado: usa o valor fixo informado em R$/h Fixo." android:textColor="#A0B4CC" android:textSize="10sp" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingBottom="6dp" />
                       <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnIniciarJornada" android:layout_width="match_parent" android:layout_height="44dp" android:text="▶ INICIAR JORNADA" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="6dp" />
                       <LinearLayout android:id="@+id/boxControlesJornada" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp" android:visibility="gone">
@@ -376,7 +376,7 @@ jobs:
                           <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPararJornada" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:text="PARAR" android:background="@drawable/bg_btn_red" android:textColor="#FFFFFF" android:textStyle="bold" />
                       </LinearLayout>
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
-                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnLancarGasto" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1.3" android:text="+ GASTO / DIÁRIA" android:textSize="11sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#00A2FF" android:layout_marginEnd="6dp" />
+                          <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnLancarGasto" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1.3" android:text="+ GASTO / DIÁRIA" android:textSize="11sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#55A7FF" android:layout_marginEnd="6dp" />
                           <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnGastoVoz" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="🎤 POR VOZ" android:textSize="11sp" android:background="@drawable/bg_btn_dark_blue" android:textColor="#FFFFFF" android:textStyle="bold" />
                       </LinearLayout>
                   </LinearLayout>
@@ -388,15 +388,15 @@ jobs:
                       </LinearLayout>
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="8dp">
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp" android:layout_marginEnd="5dp">
-                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Consumo (km/L)" android:textColor="#00A2FF" android:textSize="10sp" />
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Consumo (km/L)" android:textColor="#55A7FF" android:textSize="10sp" />
                               <EditText android:id="@+id/etConsumo" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp" android:layout_marginEnd="5dp">
-                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Combust. (R$)" android:textColor="#00A2FF" android:textSize="10sp" />
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Combust. (R$)" android:textColor="#55A7FF" android:textSize="10sp" />
                               <EditText android:id="@+id/etPrecoComb" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp">
-                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Extra/km (R$)" android:textColor="#00A2FF" android:textSize="10sp" />
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Extra/km (R$)" android:textColor="#55A7FF" android:textSize="10sp" />
                               <EditText android:id="@+id/etCustoExtra" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                       </LinearLayout>
@@ -406,9 +406,9 @@ jobs:
                       </LinearLayout>
                       <TextView android:id="@+id/tvStatusManut" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Manutenção: não configurada" android:textColor="#A0B4CC" android:textSize="11sp" android:layout_marginBottom="4dp" />
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                          <CheckBox android:id="@+id/cbAlertaVoz" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.4" android:text="Alerta por Voz (TTS)" android:textColor="#FFFFFF" android:textSize="12sp" android:buttonTint="#00A2FF" />
+                          <CheckBox android:id="@+id/cbAlertaVoz" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.4" android:text="Alerta por Voz (TTS)" android:textColor="#FFFFFF" android:textSize="12sp" android:buttonTint="#55A7FF" />
                           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Nota mín:" android:textColor="#A0B4CC" android:textSize="11sp" android:layout_marginEnd="4dp" />
-                          <EditText android:id="@+id/etNotaMin" android:layout_width="60dp" android:layout_height="wrap_content" android:gravity="center" android:background="@drawable/bg_input_box" android:padding="4dp" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#00A2FF" android:textStyle="bold" />
+                          <EditText android:id="@+id/etNotaMin" android:layout_width="60dp" android:layout_height="wrap_content" android:gravity="center" android:background="@drawable/bg_input_box" android:padding="4dp" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#55A7FF" android:textStyle="bold" />
                       </LinearLayout>
                   </LinearLayout>
 
@@ -417,19 +417,19 @@ jobs:
                           <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/bg_num_badge" android:gravity="center" android:text="4" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:layout_marginEnd="8dp" />
                           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Câmera de Segurança &amp; Pânico" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
                       </LinearLayout>
-                      <CheckBox android:id="@+id/cbMostrarRec" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ícone flutuante arrastável (segure p/ Pânico GPS)" android:textColor="#FFFFFF" android:textSize="12sp" android:buttonTint="#00A2FF" />
-                      <CheckBox android:id="@+id/cbCamAudio" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gravar áudio junto com o vídeo" android:textColor="#CCCCCC" android:textSize="12sp" android:buttonTint="#00A2FF" />
-                      <CheckBox android:id="@+id/cbCamLoop" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gravação em Loop (apaga vídeos com +2h)" android:textColor="#CCCCCC" android:textSize="12sp" android:buttonTint="#00A2FF" />
+                      <CheckBox android:id="@+id/cbMostrarRec" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ícone flutuante arrastável (segure p/ Pânico GPS)" android:textColor="#FFFFFF" android:textSize="12sp" android:buttonTint="#55A7FF" />
+                      <CheckBox android:id="@+id/cbCamAudio" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gravar áudio junto com o vídeo" android:textColor="#CCCCCC" android:textSize="12sp" android:buttonTint="#55A7FF" />
+                      <CheckBox android:id="@+id/cbCamLoop" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gravação em Loop (apaga vídeos com +2h)" android:textColor="#CCCCCC" android:textSize="12sp" android:buttonTint="#55A7FF" />
                       <RadioGroup android:id="@+id/rgCamLente" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                          <RadioButton android:id="@+id/rbCamFrontal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Frontal" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
-                          <RadioButton android:id="@+id/rbCamTraseira" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Traseira" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
+                          <RadioButton android:id="@+id/rbCamFrontal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Frontal" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
+                          <RadioButton android:id="@+id/rbCamTraseira" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Traseira" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
                       </RadioGroup>
                       <RadioGroup android:id="@+id/rgCamRes" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                          <RadioButton android:id="@+id/rbRes480" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="480p" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
-                          <RadioButton android:id="@+id/rbRes720" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="720p" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
-                          <RadioButton android:id="@+id/rbRes1080" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="1080p" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
+                          <RadioButton android:id="@+id/rbRes480" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="480p" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
+                          <RadioButton android:id="@+id/rbRes720" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="720p" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
+                          <RadioButton android:id="@+id/rbRes1080" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="1080p" android:textSize="12sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
                       </RadioGroup>
-                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pânico WhatsApp (Número com DDD ou Link do Grupo)" android:textColor="#00A2FF" android:textSize="11sp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" />
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pânico WhatsApp (Número com DDD ou Link do Grupo)" android:textColor="#55A7FF" android:textSize="11sp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" />
                       <EditText android:id="@+id/etPanicoContato" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_input_box" android:padding="8dp" android:hint="Ex: 5571999999999 ou https://chat.whatsapp.com/..." android:textColorHint="#5A6E85" android:textColor="#FFFFFF" android:textSize="13sp" />
                   </LinearLayout>
 
@@ -438,30 +438,30 @@ jobs:
                           <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/bg_num_badge" android:gravity="center" android:text="5" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:layout_marginEnd="8dp" />
                           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Card Flutuante &amp; Farol" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
                       </LinearLayout>
-                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Modo de visualização ao tocar corrida:" android:textColor="#00A2FF" android:textStyle="bold" android:textSize="11sp" />
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Modo de visualização ao tocar corrida:" android:textColor="#55A7FF" android:textStyle="bold" android:textSize="11sp" />
                       <RadioGroup android:id="@+id/rgModoExibicao" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="4dp">
-                          <RadioButton android:id="@+id/rbModoCard" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Card (toque p/ Mapa)" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
-                          <RadioButton android:id="@+id/rbModoMapa" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Somente Mapa (LED)" android:textSize="11sp" android:textColor="#00A2FF" android:buttonTint="#00A2FF" />
+                          <RadioButton android:id="@+id/rbModoCard" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Card (toque p/ Mapa)" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
+                          <RadioButton android:id="@+id/rbModoMapa" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Somente Mapa (LED)" android:textSize="11sp" android:textColor="#55A7FF" android:buttonTint="#55A7FF" />
                       </RadioGroup>
-                      <CheckBox android:id="@+id/cbSugestaoNegocia" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="99 Negocia: mostrar Sugestão de Valor (maior entre KM e Hora)" android:textColor="#00A2FF" android:textSize="12sp" android:buttonTint="#00A2FF" android:layout_marginBottom="4dp" />
+                      <CheckBox android:id="@+id/cbSugestaoNegocia" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="99 Negocia: mostrar Sugestão de Valor (maior entre KM e Hora)" android:textColor="#55A7FF" android:textSize="12sp" android:buttonTint="#55A7FF" android:layout_marginBottom="4dp" />
                       <CheckBox android:id="@+id/cbCardSlim" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Card SLIM (barra de LEDs: verde / amarelo / vermelho)" android:textColor="#00E676" android:textSize="12sp" android:buttonTint="#00E676" android:layout_marginBottom="4dp" />
                       <RadioGroup android:id="@+id/rgTamanhoCard" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="8dp">
-                          <RadioButton android:id="@+id/rbSlim" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Slim" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
-                          <RadioButton android:id="@+id/rbCompacto" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Comp." android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
-                          <RadioButton android:id="@+id/rbNormal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Normal" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
-                          <RadioButton android:id="@+id/rbGrande" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Grande" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#00A2FF" />
+                          <RadioButton android:id="@+id/rbSlim" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Slim" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
+                          <RadioButton android:id="@+id/rbCompacto" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Comp." android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
+                          <RadioButton android:id="@+id/rbNormal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Normal" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
+                          <RadioButton android:id="@+id/rbGrande" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Grande" android:textSize="11sp" android:textColor="#FFFFFF" android:buttonTint="#55A7FF" />
                       </RadioGroup>
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="6dp">
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp" android:layout_marginEnd="5dp">
-                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R$/km Verde" android:textColor="#00A2FF" android:textSize="10sp" />
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R$/km Verde" android:textColor="#55A7FF" android:textSize="10sp" />
                               <EditText android:id="@+id/etKmVerde" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp" android:layout_marginEnd="5dp">
-                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R$/km Amar." android:textColor="#00A2FF" android:textSize="10sp" />
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R$/km Amar." android:textColor="#55A7FF" android:textSize="10sp" />
                               <EditText android:id="@+id/etKmAmarelo" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                           <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp">
-                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R$/h Fixo" android:textColor="#00A2FF" android:textSize="10sp" />
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R$/h Fixo" android:textColor="#55A7FF" android:textSize="10sp" />
                               <EditText android:id="@+id/etHoraVerde" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp" />
                           </LinearLayout>
                       </LinearLayout>
@@ -475,12 +475,12 @@ jobs:
                               <EditText android:id="@+id/etCidadePadrao" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@null" android:inputType="text" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
                           </LinearLayout>
                       </LinearLayout>
-                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Palavras bloqueadas (vírgula)" android:textColor="#00A2FF" android:textStyle="bold" android:textSize="11sp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" />
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Palavras bloqueadas (vírgula)" android:textColor="#55A7FF" android:textStyle="bold" android:textSize="11sp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" />
                       <EditText android:id="@+id/etBloqueiosTexto" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_input_box" android:padding="8dp" android:hint="supermercado, atacado, assai" android:textColorHint="#5A6E85" android:textColor="#FFFFFF" android:textSize="13sp" />
                   </LinearLayout>
 
                   <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnSalvar" android:layout_width="match_parent" android:layout_height="48dp" android:text="SALVAR CONFIGURAÇÕES" android:background="@drawable/bg_btn_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="8dp" />
-                  <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnTestar" android:layout_width="match_parent" android:layout_height="44dp" android:text="TESTAR E POSICIONAR CARD" android:background="@drawable/bg_btn_dark_blue" android:textColor="#00A2FF" android:textStyle="bold" android:layout_marginBottom="8dp" />
+                  <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnTestar" android:layout_width="match_parent" android:layout_height="44dp" android:text="TESTAR E POSICIONAR CARD" android:background="@drawable/bg_btn_dark_blue" android:textColor="#55A7FF" android:textStyle="bold" android:layout_marginBottom="8dp" />
                   <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnSairApp" android:layout_width="match_parent" android:layout_height="44dp" android:text="SAIR DO APP (PARAR TUDO)" android:background="@drawable/bg_btn_red" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="10dp" />
                   <TextView android:id="@+id/tvDebugLog" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:text="" />
                   <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:paddingTop="12dp" android:paddingBottom="16dp" android:text="Contato: (71) 98206-5566" android:autoLink="phone" android:linksClickable="true" android:textColor="#8FA3B8" android:textSize="11sp" />
