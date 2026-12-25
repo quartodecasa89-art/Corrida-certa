@@ -2516,7 +2516,10 @@ jobs:
               private val REGEX_M = Regex("""([0-9]+(?:[.,][0-9]+)?)\s*m\b""", RegexOption.IGNORE_CASE)
               private val REGEX_H = Regex("""([0-9]+)\s*h(?:oras?)?\b""", RegexOption.IGNORE_CASE)
               private val REGEX_MIN = Regex("""([0-9]+)\s*(?:min(?:utos?)?\b|')""", RegexOption.IGNORE_CASE)
-              private val REGEX_VALOR_PURO = Regex("""^\s*(?:R\$\s*)?[0-9]{1,4}(?:[.,][0-9]{1,2})?\s*$""", RegexOption.IGNORE_CASE)
+              private val REGEX_VALOR_COM_RS = Regex("""R\$\s*([0-9]{1,4}(?:[.,][0-9]{1,2})?)""", RegexOption.IGNORE_CASE)
+              private val REGEX_VALOR_PURO = Regex("""^\s*(?:R\$\s*)?[0-9]{1,4}(?:[.,][0-9]{1,2})?(?:\s*[⚡*+]?\s*[0-9]+[.,][0-9]+x)?\s*$""", RegexOption.IGNORE_CASE)
+              private val REGEX_VALOR_DECIMAL_PURO = Regex("""^\s*[0-9]{1,4}[.,][0-9]{2}(?:\s*[⚡*+]?\s*[0-9]+[.,][0-9]+x)?\s*$""", RegexOption.IGNORE_CASE)
+              private val REGEX_SUFIXO_KM = Regex("""^\s*(?:/|por)\s*(?:km|quil[oô]metro)""", RegexOption.IGNORE_CASE)
               // [OTIMIZACAO] copia/conversao do frame do OCR sai da thread principal
               private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
               private var ultimoHashOcr = 0
@@ -2600,7 +2603,7 @@ jobs:
                       if (ehAppCorrida(pkgAtual)) {
                           ultimoPacote = pkgAtual
                           overlayManager.definirSuspensoPorBanco(false)
-                          if (!overlayManager.isCardVisivel() && RatoStorage.temAcessoLiberado(this@RatoAccessibilityService) && agora - ultimoAcessSucessoMs > 1200L) dispararOcr()
+                          if (!overlayManager.isCardVisivel() && RatoStorage.temAcessoLiberado(this@RatoAccessibilityService) && agora - ultimoAcessSucessoMs > 400L) dispararOcr()
                       } else {
                           // Fora do Uber/99 não captura tela nem desativa a Acessibilidade.
                           // Ao voltar para um app de corrida, retoma automaticamente.
@@ -2609,7 +2612,7 @@ jobs:
                           assinaturaCandidata = ""
                           leiturasCandidata = 0
                       }
-                      handler.postDelayed(this, 450L)
+                      handler.postDelayed(this, 350L)
                   }
               }
 
@@ -2844,7 +2847,7 @@ jobs:
                   val sucesso = cardIsolado?.let { processar(it, "ACESS-RADAR", jaIsolado = true) }
                       ?: processar(listaGeral, "ACESS", jaIsolado = false)
                   if (sucesso) ultimoAcessSucessoMs = System.currentTimeMillis()
-                  else if (System.currentTimeMillis() - ultimoAcessSucessoMs > 1200L) dispararOcr()
+                  else if (System.currentTimeMillis() - ultimoAcessSucessoMs > 400L) dispararOcr()
               }
 
               private fun monitorarOfertaAberta(linhas: List<String>) {
@@ -2935,7 +2938,7 @@ jobs:
               private fun dispararOcr() {
                   if (overlayManager.isSuspensoPorBanco() || Build.VERSION.SDK_INT < Build.VERSION_CODES.R || overlayManager.isCardVisivel() || RatoStorage.isAppEncerrado(this)) return
                   val agora = System.currentTimeMillis()
-                  if (ocrEmAndamento || (agora - ultimoOcrMs) < 500L) return   // [OTIMIZACAO] janela menor + dedupe
+                  if (ocrEmAndamento || (agora - ultimoOcrMs) < 350L) return   // [OTIMIZACAO] janela menor + dedupe
                   ocrEmAndamento = true; ultimoOcrMs = agora
                   try {
                       takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
@@ -3070,8 +3073,12 @@ jobs:
                       val low = it.lowercase()
                       low.contains("meta r$") || low.contains("feito r$") || low.contains("alvo:") || low.contains("corrida certa") || low.contains("gps:") || low.contains("líq:")
                   }
-                  val idxTop = linhas.indexOfFirst { it.contains("Exclusivo", true) || it.contains("Prioritário", true) || it.contains("Prioritario", true) || it.contains("Pgto. no app", true) }
-                  val idxCorridas99 = linhas.indexOfFirst { it.contains("corridas", true) || it.contains("Negocia", true) }
+                  val idxTop = linhas.indexOfFirst {
+                      it.contains("Exclusivo", true) || it.contains("Prioritário", true) || it.contains("Prioritario", true) ||
+                          it.contains("Pgto. no app", true) || it.contains("Negocia", true) ||
+                          it.equals("UberX", true) || it.equals("Comfort", true) || it.equals("Black", true)
+                  }
+                  val idxCorridas99 = linhas.indexOfFirst { it.contains("corridas", true) }
                   val idxInteresse = linhas.indexOfFirst { it.contains("Tenho interesse", true) }
                   val idxAceitar = linhas.indexOfFirst { it.equals("Aceitar", true) || it.contains("Aceitar por", true) }
                   val idxAceitarPor = linhas.indexOfFirst { it.contains("Aceitar por", true) }
@@ -3117,21 +3124,9 @@ jobs:
                   val appCard = if (dados.appOrigem.isNotBlank()) dados.appOrigem else "App"
                   val agora = System.currentTimeMillis()
 
-                  // Leitura completa via Acessibilidade abre na 1ª leitura; OCR mantém dupla confirmação.
-                  val leituraAcessCompleta = orig.startsWith("ACESS") && dados.valor >= 4.0 && dados.kmTotal > 0.0 && dados.minTotal > 0 && (dados.destino.isNotBlank() || jaIsolado)
-                  if (!leituraAcessCompleta) {
-                      if (ass != assinaturaCandidata) {
-                          assinaturaCandidata = ass
-                          leiturasCandidata = 1
-                          ultimoHashOcr = 0 // permite confirmar a mesma tela na próxima varredura
-                          return true
-                      }
-                      leiturasCandidata++
-                      if (leiturasCandidata < 2) {
-                          ultimoHashOcr = 0
-                          return true
-                      }
-                  }
+                  // Leitura única e assertiva: abre imediatamente assim que valor + km + tempo válidos são extraídos.
+                  assinaturaCandidata = ass
+                  leiturasCandidata = 1
 
                   val destinoNormalizado = dados.destino.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
                   if (destinoNormalizado.isNotBlank() && destinoNormalizado == ultimoDestinoExibido && agora - ultimoDestinoExibidoMs < 30_000L) {
@@ -3163,59 +3158,59 @@ jobs:
                   val rH = REGEX_H
                   val rMin = REGEX_MIN
 
-                  fun linhaValidaPreco(indice: Int): Double? {
+                  fun linhaValidaPreco(indice: Int, exigirDecimalSemRs: Boolean = false): Double? {
                       val l = linhas[indice].trim()
                       val low = l.lowercase()
 
-                      // Não considerar tarifa por quilômetro como valor total da oferta.
-                      // O leitor pode separar o texto em nós consecutivos; por isso,
-                      // verificamos somente o próprio nó e os vizinhos imediatos para
-                      // os marcadores específicos de tarifa por distância.
-                      val vizinhoAnterior = if (indice > 0) linhas[indice - 1].lowercase() else ""
-                      val vizinhoSeguinte = if (indice < linhas.lastIndex) linhas[indice + 1].lowercase() else ""
+                      // Rejeita apenas quando a PRÓPRIA linha é tarifa por km (ex.: "Est. de R$1,38/km", "R$1,40/km")
+                      // ou quando o nó imediatamente seguinte é um sufixo puro "/km" (sem outro R$ ou número).
+                      val vizinhoAnterior = if (indice > 0) linhas[indice - 1].trim().lowercase() else ""
+                      val vizinhoSeguinte = if (indice < linhas.lastIndex) linhas[indice + 1].trim().lowercase() else ""
                       val marcadorKm = listOf("/km", "/ km", "por km", "por quilômetro", "por quilometro")
                       if (marcadorKm.any { low.contains(it) }) return null
-                      if (marcadorKm.any { vizinhoAnterior.contains(it) || vizinhoSeguinte.contains(it) }) return null
+                      if (REGEX_SUFIXO_KM.matches(vizinhoSeguinte)) return null
 
-                      // Excluir acréscimos e valores de metas/estimativas quando descritos
-                      // no próprio texto, sem descartar a oferta por causa de palavras
-                      // próximas como "corridas", "avaliação" ou "aceitar".
                       if (low.startsWith("+") ||
                           low.contains("meta") || low.contains("alvo") ||
                           low.contains("feito") || low.contains("estimativa") ||
-                          low.contains("incluído") || low.contains("incluido") ||
+                          low.contains("est.") || low.contains("incluído") || low.contains("incluido") ||
+                          low.contains("incl.") || low.contains("tarifa") ||
                           low.contains("dinâmica") || low.contains("dinamica") ||
                           low.contains("corrida longa") || low.contains("espera") ||
                           low.contains("aceitar por") || low.contains("★") ||
                           low.contains("avalia") || low.contains("nota") ||
-                          low.contains("(") || low.contains(")")) return null
+                          low.contains("corridas") || low.contains("(") || low.contains(")")) return null
 
-                      // Aceita preço isolado com ou sem R$, inclusive valores com
-                      // uma casa decimal, comuns em algumas telas e leituras.
-                      if (!REGEX_VALOR_PURO.matches(l)) return null
-                      val v = REGEX_VALOR.find(l)?.groupValues?.get(1)
-                          ?.replace(",", ".")?.toDoubleOrNull()
-                      return if (v != null && v >= 4.0 && v <= 5000.0) v else null
+                      val temRs = low.contains("r$") || vizinhoAnterior == "r$" || vizinhoSeguinte == "r$"
+                      if (temRs) {
+                          if (!REGEX_VALOR_PURO.matches(l)) return null
+                          val m = REGEX_VALOR_COM_RS.find(l) ?: REGEX_VALOR.find(l)
+                          val v = m?.groupValues?.get(1)?.replace(",", ".")?.toDoubleOrNull()
+                          return if (v != null && v >= 4.0 && v <= 5000.0) v else null
+                      } else {
+                          if (exigirDecimalSemRs && !REGEX_VALOR_DECIMAL_PURO.matches(l)) return null
+                          if (!REGEX_VALOR_PURO.matches(l)) return null
+                          val v = REGEX_VALOR.find(l)?.groupValues?.get(1)?.replace(",", ".")?.toDoubleOrNull()
+                          return if (v != null && v >= 4.0 && v <= 5000.0) v else null
+                      }
                   }
 
-                  // 1. Valor principal: exige preço isolado e rejeita linhas de tarifa por km,
-                  // inclusive quando o leitor de acessibilidade divide o texto em nós diferentes.
+                  // 1. Valor principal: prioriza valores com R$ (aceitando multiplicador 1,1x/1,9x na mesma linha).
+                  // No fallback sem R$, exige 2 casas decimais para nunca confundir placas de rodovia (ex.: 324, 580) ou bateria (54%).
                   var idxValor = -1
                   var valor: Double? = null
-                  // Primeiro procura um valor explicitamente marcado com R$ para não
-                  // confundir nota (ex.: 4,9) com o preço da oferta na tela da 99.
                   for (i in linhas.indices) {
-                      val anterior = if (i > 0) linhas[i - 1] else ""
-                      val seguinte = if (i < linhas.lastIndex) linhas[i + 1] else ""
-                      if (!linhas[i].contains("R$", true) && !anterior.contains("R$", true) && !seguinte.contains("R$", true)) continue
-                      val v = linhaValidaPreco(i) ?: continue
+                      val anterior = if (i > 0) linhas[i - 1].trim() else ""
+                      val seguinte = if (i < linhas.lastIndex) linhas[i + 1].trim() else ""
+                      if (!linhas[i].contains("R$", true) && !anterior.equals("R$", true) && !seguinte.equals("R$", true)) continue
+                      val v = linhaValidaPreco(i, exigirDecimalSemRs = false) ?: continue
                       valor = v
                       idxValor = i
                       break
                   }
                   if (valor == null) {
                       for (i in linhas.indices) {
-                          val v = linhaValidaPreco(i) ?: continue
+                          val v = linhaValidaPreco(i, exigirDecimalSemRs = true) ?: continue
                           val ant = if (i > 0) linhas[i - 1].lowercase() else ""
                           val seg = if (i < linhas.lastIndex) linhas[i + 1].lowercase() else ""
                           val pareceNota = v in 4.0..5.0 && (ant.contains("★") || seg.contains("★") || ant.contains("corridas") || seg.contains("corridas"))
@@ -3229,12 +3224,13 @@ jobs:
                   val valorFinal: Double = valor
 
 
-                  // 1b. Categoria logo acima do preço: UberX, Comfort, Comfort Business, Black, Elétrico, Priority etc.
+                  // 1b. Categoria logo acima do preço: UberX, Comfort, Black, Negocia, Pgto. no app etc.
                   var categoria = ""
-                  for (k in maxOf(0, idxValor - 3) until idxValor) {
+                  for (k in (idxValor - 1) downTo maxOf(0, idxValor - 3)) {
                       val c = linhas[k].trim()
                       val low = c.lowercase()
-                      if (c.length in 3..30 && !c.contains("R$") && !low.contains("hoje") && !low.contains("exclusiv") && !rKm.containsMatchIn(c) && !rMin.containsMatchIn(c)) {
+                      val ehStatus = low == "lte" || low == "volte" || low == "5g" || low == "4g" || low.contains("%") || low.contains(":") || low.contains("não afeta") || low.contains("nao afeta")
+                      if (!ehStatus && c.length in 3..30 && !c.contains("R$") && !low.contains("hoje") && !low.contains("exclusiv") && !rKm.containsMatchIn(c) && !rMin.containsMatchIn(c)) {
                           categoria = c
                           break
                       }
@@ -3245,7 +3241,7 @@ jobs:
                   var min = 0
                   val idxsTrechos = mutableListOf<Int>()
                   var i = idxValor + 1
-                  val limiteBusca = minOf(linhas.size, idxValor + 14)
+                  val limiteBusca = minOf(linhas.size, idxValor + 22)
 
                   while (i < limiteBusca && idxsTrechos.size < 3) {
                       val l = linhas[i]
@@ -3910,6 +3906,8 @@ jobs:
           import android.widget.Toast
           import androidx.appcompat.app.AppCompatActivity
           import androidx.appcompat.widget.AppCompatButton
+          import androidx.core.view.ViewCompat
+          import androidx.core.view.WindowInsetsCompat
           import org.json.JSONArray
 
           class MapaBloqueioActivity : AppCompatActivity() {
@@ -3917,6 +3915,11 @@ jobs:
               override fun onCreate(s: Bundle?) {
                   super.onCreate(s)
                   val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.parseColor("#060A12")) }
+                  ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+                      val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+                      v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                      insets
+                  }
                   val wv = WebView(this).apply { layoutParams = LinearLayout.LayoutParams(-1, 0, 1f); settings.javaScriptEnabled = true; settings.domStorageEnabled = true; webViewClient = WebViewClient() }
                   val rodape = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(8, 8, 8, 8) }
                   val btnExp = AppCompatButton(this).apply { text = "Exportar"; textSize = 11f; setBackgroundResource(R.drawable.bg_btn_dark_blue); setTextColor(Color.parseColor("#00A2FF")); layoutParams = LinearLayout.LayoutParams(0, 100, 1f).apply { marginEnd = 6 } }
@@ -4116,13 +4119,23 @@ jobs:
           import android.webkit.JavascriptInterface
           import android.webkit.WebView
           import android.webkit.WebViewClient
+          import android.graphics.Color
+          import android.widget.FrameLayout
           import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.view.ViewCompat
+          import androidx.core.view.WindowInsetsCompat
           import java.util.Locale
 
           class RelatorioActivity : AppCompatActivity() {
               @SuppressLint("SetJavaScriptEnabled")
               override fun onCreate(s: Bundle?) {
                   super.onCreate(s)
+                  val container = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#030B17")) }
+                  ViewCompat.setOnApplyWindowInsetsListener(container) { v, insets ->
+                      val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                      v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                      insets
+                  }
                   val wv = WebView(this).apply { settings.javaScriptEnabled = true; settings.domStorageEnabled = true; webViewClient = WebViewClient() }
                   wv.addJavascriptInterface(object {
                       @JavascriptInterface fun voltar() { runOnUiThread { finish() } }
@@ -4136,7 +4149,8 @@ jobs:
                           }
                       }
                   }, "RelatorioBridge")
-                  setContentView(wv)
+                  container.addView(wv, FrameLayout.LayoutParams(-1, -1))
+                  setContentView(container)
                   val prefs = getSharedPreferences("rato_prefs", MODE_PRIVATE)
                   val trajeto = prefs.getString("gps_trajeto", "[]") ?: "[]"
                   val hojeIsoRelatorio = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
@@ -4190,7 +4204,7 @@ jobs:
                     <link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/>
                     <script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>
                     <style>
-                      body{background:#030B17;color:#fff;font-family:sans-serif;margin:0;padding:14px}
+                      body{background:#030B17;color:#fff;font-family:sans-serif;margin:0;padding:14px 14px 28px}
                       h2{color:#00A2FF;margin:2px 0 14px;font-style:italic;text-align:center;letter-spacing:2px;font-size:20px;text-shadow:0 0 12px #003A66}
                       .card{background:linear-gradient(180deg,#0C1524,#0A101D);border:1.5px solid #1E4A73;border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 4px 18px rgba(0,0,0,.45)}
                       .t{color:#00A2FF;font-weight:bold;font-size:12px;margin-bottom:10px;letter-spacing:1px;display:flex;align-items:center}
