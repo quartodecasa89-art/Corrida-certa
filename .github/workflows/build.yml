@@ -351,7 +351,6 @@ jobs:
                           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Permissões do Sistema" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
                       </LinearLayout>
                       <TextView android:id="@+id/tvChecklistPermissoes" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Verificando permissões..." android:textColor="#FFD600" android:textSize="11sp" android:textStyle="bold" android:layout_marginBottom="6dp" />
-                      <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnLiberarRestrita" android:layout_width="match_parent" android:layout_height="38dp" android:text="Destravar Config. Restrita (toque nos 3 pontinhos)" android:textAllCaps="false" android:textSize="11sp" android:background="@drawable/bg_btn_neutral" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="8dp" />
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
                           <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPermissaoOverlay" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="Sobrepor" android:textAllCaps="false" android:textSize="11sp" android:background="@drawable/bg_btn_neutral" android:textColor="#FFFFFF" android:layout_marginEnd="4dp" />
                           <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPermissaoAcessibilidade" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="Acessib." android:textAllCaps="false" android:textSize="11sp" android:background="@drawable/bg_btn_neutral" android:textColor="#FFFFFF" android:layout_marginEnd="4dp" />
@@ -3813,21 +3812,28 @@ jobs:
                           setOnClickListener { if (orig.isNotBlank()) om.abrirStreetViewNativo(orig) else Toast.makeText(this@HistoricoActivity, "Sem embarque", Toast.LENGTH_SHORT).show() }
                       })
                       linhaBotoes2.addView(AppCompatButton(this).apply {
-                          text = "Bloquear"
-                          isAllCaps = false; textSize = 11f; setTextColor(Color.parseColor("#FF5252")); setTypeface(null, Typeface.BOLD)
+                          text = "Bloq. Destino"
+                          isAllCaps = false; textSize = 10f; setTextColor(Color.parseColor("#FF5252")); setTypeface(null, Typeface.BOLD)
                           setBackgroundResource(R.drawable.bg_btn_dark_blue)
-                          layoutParams = LinearLayout.LayoutParams(0, 78, 0.85f)
+                          layoutParams = LinearLayout.LayoutParams(0, 78, 1f)
                           setOnClickListener {
                               if (dest.isBlank()) { Toast.makeText(this@HistoricoActivity, "Sem destino para bloquear", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
-                              val termo = dest.substringBefore(",").trim().ifBlank { dest.trim() }
+                              val partePrincipal = dest.substringBefore(",").substringBefore(" - ").trim()
+                              val semNumero = partePrincipal
+                                  .replace(Regex("\\b(?:n[º°.]?|num\\.?)\\s*[0-9a-zA-Z/-]+", RegexOption.IGNORE_CASE), "")
+                                  .replace(Regex("\\bs\\s*/\\s*n\\b", RegexOption.IGNORE_CASE), "")
+                                  .replace(Regex("\\s+[0-9]+[a-zA-Z]?$"), "")
+                                  .replace(Regex("\\s+"), " ")
+                                  .trim()
+                              val termo = semNumero.ifBlank { partePrincipal.ifBlank { dest.trim() } }
                               val atual = prefs.getString("bloqueios_texto", "") ?: ""
                               val lista = atual.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
                               if (lista.none { it.equals(termo, true) }) {
                                   lista.add(termo)
                                   prefs.edit().putString("bloqueios_texto", lista.joinToString(", ")).apply()
-                                  Toast.makeText(this@HistoricoActivity, "Bloqueado: $termo", Toast.LENGTH_SHORT).show()
+                                  Toast.makeText(this@HistoricoActivity, "Destino bloqueado (sem número): $termo", Toast.LENGTH_LONG).show()
                               } else {
-                                  Toast.makeText(this@HistoricoActivity, "Já está bloqueado: $termo", Toast.LENGTH_SHORT).show()
+                                  Toast.makeText(this@HistoricoActivity, "Destino já bloqueado: $termo", Toast.LENGTH_SHORT).show()
                               }
                           }
                       })
@@ -4191,15 +4197,38 @@ jobs:
                             if(msg) AndroidBridge.avisar(msg);
                           }
 
+                          function criarFaixaRua(coordsLatLng){
+                            if(!coordsLatLng || coordsLatLng.length < 2) return null;
+                            var d = 0.00035;
+                            var esq = [], dir = [];
+                            for(var i=0;i<coordsLatLng.length;i++){
+                              var p = coordsLatLng[i];
+                              var pPrev = coordsLatLng[Math.max(0, i-1)];
+                              var pNext = coordsLatLng[Math.min(coordsLatLng.length-1, i+1)];
+                              var dx = pNext[1] - pPrev[1];
+                              var dy = pNext[0] - pPrev[0];
+                              var len = Math.sqrt(dx*dx + dy*dy) || 1;
+                              var nx = -dy / len * d;
+                              var ny = dx / len * d;
+                              esq.push([p[0] + ny, p[1] + nx]);
+                              dir.push([p[0] - ny, p[1] - nx]);
+                            }
+                            return esq.concat(dir.reverse());
+                          }
+
                           function buscarOverpassBairro(nome, lat, lon){
-                            var esc = nome.replace(/"/g, '');
-                            var q = '[out:json][timeout:15];(relation["name"~"^'+esc+'$",i]["boundary"](around:25000,'+lat+','+lon+');way["name"~"^'+esc+'$",i]["place"~"suburb|neighbourhood|quarter"](around:25000,'+lat+','+lon+'););out geom;';
+                            var esc = nome.replace(/"/g, '').trim();
+                            var q = '[out:json][timeout:15];(relation["name"~"^'+esc+'$",i]["boundary"](around:25000,'+lat+','+lon+');way["name"~"^'+esc+'$",i]["place"~"suburb|neighbourhood|quarter"](around:25000,'+lat+','+lon+');way["highway"]["name"~"'+esc+'",i](around:5000,'+lat+','+lon+'););out geom;';
                             fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q))
                             .then(r=>r.json()).then(d=>{
                               var els = d.elements || [];
                               var achou = false;
+                              var achouRua = false;
                               els.forEach(function(e){
-                                if(e.type==='way' && e.geometry && e.geometry.length>=3){
+                                if(e.type==='way' && e.tags && e.tags.highway && e.geometry && e.geometry.length>=2){
+                                  var faixa = criarFaixaRua(e.geometry.map(g=>[g.lat,g.lon]));
+                                  if(faixa && faixa.length>=4){ zonas.push({tipo:'poly',pts:faixa}); achou=true; achouRua=true; }
+                                } else if(e.type==='way' && e.geometry && e.geometry.length>=3){
                                   zonas.push({tipo:'poly',pts:e.geometry.map(g=>[g.lat,g.lon])}); achou=true;
                                 } else if(e.type==='relation' && e.members){
                                   e.members.forEach(function(mb){
@@ -4211,14 +4240,14 @@ jobs:
                               });
                               if(achou){
                                 AndroidBridge.salvarLista(JSON.stringify(zonas)); renderAll();
-                                AndroidBridge.avisar('Recorte exato do bairro aplicado!');
+                                AndroidBridge.avisar(achouRua ? 'Rua riscada automaticamente!' : 'Recorte exato do bairro aplicado!');
                               } else {
                                 setModo('poly', 0, document.getElementById('btnPoly'));
-                                AndroidBridge.avisar('Bairro sem recorte oficial no mapa. Centralizei nele para você riscar com o dedo!');
+                                AndroidBridge.avisar('Local sem recorte oficial no mapa. Centralizei nele para você riscar com o dedo!');
                               }
                             }).catch(()=>{
                               setModo('poly', 0, document.getElementById('btnPoly'));
-                              AndroidBridge.avisar('Bairro sem recorte oficial no mapa. Modo Riscar ativado!');
+                              AndroidBridge.avisar('Local sem recorte oficial no mapa. Modo Riscar ativado!');
                             });
                           }
 
@@ -4247,15 +4276,27 @@ jobs:
                             fetch('https://nominatim.openstreetmap.org/search?format=json&polygon_geojson=1&limit=8&q='+encodeURIComponent(txt+', $cidade, Brasil'))
                             .then(r=>r.json()).then(d=>{
                               if(!d||!d.length){ AndroidBridge.avisar('Local não encontrado.'); return; }
-                              var item = d.find(x=>x.geojson && (x.geojson.type==='Polygon'||x.geojson.type==='MultiPolygon')) || d[0];
+                              var item = d.find(x=>x.geojson && (x.geojson.type==='Polygon'||x.geojson.type==='MultiPolygon')) || d.find(x=>x.geojson && (x.geojson.type==='LineString'||x.geojson.type==='MultiLineString')) || d[0];
                               var lat=parseFloat(item.lat), lon=parseFloat(item.lon);
-                              m.setView([lat,lon],14);
+                              m.setView([lat,lon],15);
                               if(item.geojson && item.geojson.type==='Polygon'){
                                 addZona({tipo:'poly',pts:item.geojson.coordinates[0].map(c=>[c[1],c[0]])},'Recorte exato aplicado!');
                               } else if(item.geojson && item.geojson.type==='MultiPolygon'){
                                 item.geojson.coordinates.forEach(p=>zonas.push({tipo:'poly',pts:p[0].map(c=>[c[1],c[0]])}));
                                 AndroidBridge.salvarLista(JSON.stringify(zonas)); renderAll();
                                 AndroidBridge.avisar('Recorte exato do bairro aplicado!');
+                              } else if(item.geojson && item.geojson.type==='LineString'){
+                                var faixa = criarFaixaRua(item.geojson.coordinates.map(c=>[c[1],c[0]]));
+                                if(faixa && faixa.length>=4) addZona({tipo:'poly',pts:faixa},'Rua riscada automaticamente!');
+                                else buscarOverpassBairro(txt, lat, lon);
+                              } else if(item.geojson && item.geojson.type==='MultiLineString'){
+                                var okRua = false;
+                                item.geojson.coordinates.forEach(line=>{
+                                  var faixa = criarFaixaRua(line.map(c=>[c[1],c[0]]));
+                                  if(faixa && faixa.length>=4){ zonas.push({tipo:'poly',pts:faixa}); okRua = true; }
+                                });
+                                if(okRua){ AndroidBridge.salvarLista(JSON.stringify(zonas)); renderAll(); AndroidBridge.avisar('Rua riscada automaticamente!'); }
+                                else buscarOverpassBairro(txt, lat, lon);
                               } else {
                                 buscarOverpassBairro(txt, lat, lon);
                               }
@@ -5000,10 +5041,6 @@ jobs:
                   findViewById<Button>(R.id.btnRelatorio).setOnClickListener { startActivity(Intent(this, RelatorioActivity::class.java)) }
                   findViewById<Button>(R.id.btnMetaMensal).setOnClickListener { startActivity(Intent(this, MetaMensalActivity::class.java)) }
                   findViewById<Button>(R.id.btnVoos).setOnClickListener { startActivity(Intent(this, FlightActivity::class.java)) }
-                  findViewById<Button>(R.id.btnLiberarRestrita).setOnClickListener {
-                      Toast.makeText(this, "Toque nos 3 pontinhos (⋮) > Permitir configurações restritas", Toast.LENGTH_LONG).show()
-                      startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
-                  }
                   findViewById<Button>(R.id.btnPermissaoOverlay).setOnClickListener { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) }
                   findViewById<Button>(R.id.btnPermissaoAcessibilidade).setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
                   findViewById<Button>(R.id.btnPermissaoCamGps).setOnClickListener {
@@ -5131,11 +5168,15 @@ jobs:
 
                   findViewById<Button>(R.id.btnAbastecer).setOnClickListener {
                       val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(36, 18, 36, 8) }
-                      val etVal = EditText(this).apply { hint = "Valor pago (R$) ex: 100,00"; inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL }
-                      val etLit = EditText(this).apply { hint = "Litros ou m³ (ex: 18,5)"; inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL }
-                      val etKmR = EditText(this).apply { hint = "KM rodados com esse tanque (ex: 220)"; inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL }
+                      box.addView(TextView(this).apply {
+                          text = "Informe o abastecimento de agora. O KM rodado refere-se ao quanto o carro fez com o abastecimento ANTERIOR (opcional se ainda não souber)."
+                          setTextColor(Color.parseColor("#A0B4CC")); textSize = 11f; setPadding(0, 0, 0, 12)
+                      })
+                      val etVal = EditText(this).apply { hint = "Valor pago agora (R$) ex: 100,00"; inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL }
+                      val etLit = EditText(this).apply { hint = "Litros ou m³ abastecidos agora (ex: 18,5)"; inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL }
+                      val etKmR = EditText(this).apply { hint = "KM rodados no tanque ANTERIOR (opcional)"; inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL }
                       box.addView(etVal); box.addView(etLit); box.addView(etKmR)
-                      AlertDialog.Builder(this).setTitle("Lançar Abastecimento Real").setView(box)
+                      AlertDialog.Builder(this).setTitle("Lançar Abastecimento").setView(box)
                           .setPositiveButton("Calcular e Salvar") { _, _ ->
                               val vPago = etVal.text.toString().replace(",", ".").toDoubleOrNull() ?: 0.0
                               val lit = etLit.text.toString().replace(",", ".").toDoubleOrNull() ?: 0.0
@@ -5143,13 +5184,14 @@ jobs:
                               if (vPago > 0 && lit > 0) {
                                   val precoL = vPago / lit
                                   etPrecoComb.setText(RatoStorage.formatMoeda(precoL))
-                                  if (kmR > 0) {
+                                  val msgMedia = if (kmR > 0) {
                                       val kml = kmR / lit
                                       etConsumo.setText(String.format(Locale("pt", "BR"), "%.1f", kml))
-                                  }
+                                      " • Média: ${String.format(Locale("pt", "BR"), "%.1f", kml)} km/un"
+                                  } else ""
                                   RatoStorage.somarGastoDia(this, vPago)
                                   salvarTudo(false)
-                                  Toast.makeText(this, "Abastecimento salvo! Preço: R$ ${RatoStorage.formatMoeda(precoL)}/un", Toast.LENGTH_LONG).show()
+                                  Toast.makeText(this, "Salvo! Preço: R$ ${RatoStorage.formatMoeda(precoL)}/un$msgMedia", Toast.LENGTH_LONG).show()
                               }
                           }.setNegativeButton("Cancelar", null).show()
                   }
@@ -5165,53 +5207,24 @@ jobs:
 
                   findViewById<Button>(R.id.btnExportarBackup).setOnClickListener {
                       try {
-                          val rootObj = org.json.JSONObject()
-                          for ((k, v) in prefs.all) {
-                              val item = org.json.JSONObject()
-                              when (v) {
-                                  is Boolean -> { item.put("t", "b"); item.put("v", v) }
-                                  is Int -> { item.put("t", "i"); item.put("v", v) }
-                                  is Long -> { item.put("t", "l"); item.put("v", v) }
-                                  is Float -> { item.put("t", "f"); item.put("v", v.toDouble()) }
-                                  is String -> { item.put("t", "s"); item.put("v", v) }
-                              }
-                              if (item.length() > 0) rootObj.put(k, item)
-                          }
-                          val jsonBackup = rootObj.toString()
-                          val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                          cm.setPrimaryClip(android.content.ClipData.newPlainText("CorridaCertaBackup", jsonBackup))
-                          val i = Intent(Intent.ACTION_SEND).apply {
+                          val dataNome = java.text.SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(java.util.Date())
+                          val i = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                              addCategory(Intent.CATEGORY_OPENABLE)
                               type = "text/plain"
-                              putExtra(Intent.EXTRA_TEXT, jsonBackup)
+                              putExtra(Intent.EXTRA_TITLE, "CorridaCerta_Backup_$dataNome.txt")
                           }
-                          startActivity(Intent.createChooser(i, "Salvar Backup do Corrida Certa"))
-                      } catch (_: Exception) { Toast.makeText(this, "Erro ao gerar backup.", Toast.LENGTH_SHORT).show() }
+                          @Suppress("DEPRECATION") startActivityForResult(i, 803)
+                      } catch (_: Exception) { Toast.makeText(this, "Não foi possível abrir o salvamento de arquivo.", Toast.LENGTH_LONG).show() }
                   }
 
                   findViewById<Button>(R.id.btnImportarBackup).setOnClickListener {
-                      val et = EditText(this).apply { hint = "Cole aqui o texto do Backup JSON..." }
-                      AlertDialog.Builder(this).setTitle("Importar Backup Completo").setView(et)
-                          .setPositiveButton("Restaurar") { _, _ ->
-                              try {
-                                  val obj = org.json.JSONObject(et.text.toString().trim())
-                                  val ed = prefs.edit()
-                                  val keys = obj.keys()
-                                  while (keys.hasNext()) {
-                                      val k = keys.next()
-                                      val item = obj.optJSONObject(k) ?: continue
-                                      when (item.optString("t")) {
-                                          "b" -> ed.putBoolean(k, item.optBoolean("v"))
-                                          "i" -> ed.putInt(k, item.optInt("v"))
-                                          "l" -> ed.putLong(k, item.optLong("v"))
-                                          "f" -> ed.putFloat(k, item.optDouble("v").toFloat())
-                                          "s" -> ed.putString(k, item.optString("v"))
-                                      }
-                                  }
-                                  ed.apply()
-                                  Toast.makeText(this, "Backup restaurado! Reabrindo tela...", Toast.LENGTH_LONG).show()
-                                  recreate()
-                              } catch (_: Exception) { Toast.makeText(this, "Backup inválido.", Toast.LENGTH_LONG).show() }
-                          }.setNegativeButton("Cancelar", null).show()
+                      try {
+                          val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                              addCategory(Intent.CATEGORY_OPENABLE)
+                              type = "text/plain"
+                          }
+                          @Suppress("DEPRECATION") startActivityForResult(i, 804)
+                      } catch (_: Exception) { Toast.makeText(this, "Não foi possível abrir o seletor de arquivos.", Toast.LENGTH_LONG).show() }
                   }
 
                   btnIniciar.setOnClickListener { salvarTudo(false); RatoStorage.iniciarJornada(this); etAtingido.setText("0,00"); om.atualizarWidgetMeta(forcar = true); atualizarBotoesJornada() }
@@ -5248,10 +5261,59 @@ jobs:
               @Deprecated("Deprecated in Java")
               override fun onActivityResult(req: Int, res: Int, data: Intent?) {
                   super.onActivityResult(req, res, data)
-                  if (req == 802 && res == Activity.RESULT_OK) {
+                  if (res != Activity.RESULT_OK) return
+                  if (req == 802) {
                       val falado = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: return
                       val valGasto = Regex("""(\d+(?:[.,]\d{1,2})?)""").find(falado)?.groupValues?.get(1)?.replace(",", ".")?.toDoubleOrNull() ?: 0.0
                       if (valGasto > 0) { RatoStorage.somarGastoDia(this, valGasto); om.atualizarWidgetMeta(forcar = true); Toast.makeText(this, "Gasto por voz: R$ ${RatoStorage.formatMoeda(valGasto)} ($falado)", Toast.LENGTH_LONG).show() }
+                  } else if (req == 803) {
+                      val uri = data?.data ?: return
+                      try {
+                          val prefs = getSharedPreferences("rato_prefs", MODE_PRIVATE)
+                          val rootObj = org.json.JSONObject()
+                          for ((k, v) in prefs.all) {
+                              val item = org.json.JSONObject()
+                              when (v) {
+                                  is Boolean -> { item.put("t", "b"); item.put("v", v) }
+                                  is Int -> { item.put("t", "i"); item.put("v", v) }
+                                  is Long -> { item.put("t", "l"); item.put("v", v) }
+                                  is Float -> { item.put("t", "f"); item.put("v", v.toDouble()) }
+                                  is String -> { item.put("t", "s"); item.put("v", v) }
+                              }
+                              if (item.length() > 0) rootObj.put(k, item)
+                          }
+                          contentResolver.openOutputStream(uri)?.use { out ->
+                              out.write(rootObj.toString().toByteArray(Charsets.UTF_8))
+                          }
+                          Toast.makeText(this, "Backup salvo em arquivo .txt com sucesso!", Toast.LENGTH_LONG).show()
+                      } catch (_: Exception) {
+                          Toast.makeText(this, "Erro ao salvar o arquivo .txt de backup.", Toast.LENGTH_LONG).show()
+                      }
+                  } else if (req == 804) {
+                      val uri = data?.data ?: return
+                      try {
+                          val texto = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }?.trim().orEmpty()
+                          val obj = org.json.JSONObject(texto)
+                          val prefs = getSharedPreferences("rato_prefs", MODE_PRIVATE)
+                          val ed = prefs.edit()
+                          val keys = obj.keys()
+                          while (keys.hasNext()) {
+                              val k = keys.next()
+                              val item = obj.optJSONObject(k) ?: continue
+                              when (item.optString("t")) {
+                                  "b" -> ed.putBoolean(k, item.optBoolean("v"))
+                                  "i" -> ed.putInt(k, item.optInt("v"))
+                                  "l" -> ed.putLong(k, item.optLong("v"))
+                                  "f" -> ed.putFloat(k, item.optDouble("v").toFloat())
+                                  "s" -> ed.putString(k, item.optString("v"))
+                              }
+                          }
+                          ed.apply()
+                          Toast.makeText(this, "Backup .txt restaurado com sucesso!", Toast.LENGTH_LONG).show()
+                          recreate()
+                      } catch (_: Exception) {
+                          Toast.makeText(this, "Arquivo .txt inválido ou corrompido.", Toast.LENGTH_LONG).show()
+                      }
                   }
               }
 
