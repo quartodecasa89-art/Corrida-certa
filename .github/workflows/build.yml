@@ -415,6 +415,10 @@ jobs:
                           <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnCalcTarifa" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="CUSTOS DO VEÍCULO / KM" android:textSize="10sp" android:background="@drawable/bg_btn_neutral" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="5dp" />
                           <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnManutencao" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:text="MANUTENÇÃO KM" android:textSize="10sp" android:background="@drawable/bg_btn_neutral" android:textColor="#FFFFFF" android:textStyle="bold" />
                       </LinearLayout>
+                      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_input_box" android:padding="6dp" android:layout_marginBottom="6dp">
+                          <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="Custo fixo diário (aluguel/parcela R$):" android:textColor="#FFD600" android:textSize="11sp" />
+                          <EditText android:id="@+id/etCustoFixoDia" android:layout_width="85dp" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:hint="0,00" android:textColorHint="#5A6E85" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
+                      </LinearLayout>
                       <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnAbastecer" android:layout_width="match_parent" android:layout_height="38dp" android:text="⛽ LANÇAR ABASTECIMENTO (CONSUMO REAL)" android:textSize="10sp" android:background="@drawable/bg_btn_neutral" android:textColor="#00E676" android:textStyle="bold" android:layout_marginBottom="6dp" />
                       <TextView android:id="@+id/tvStatusManut" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Manutenção: não configurada" android:textColor="#A0B4CC" android:textSize="11sp" android:layout_marginBottom="4dp" />
                       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
@@ -501,10 +505,18 @@ jobs:
                               <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Embarque máx (km)" android:textColor="#FFD600" android:textSize="10sp" />
                               <EditText android:id="@+id/etMaxEmbKm" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
                           </LinearLayout>
-                          <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp">
-                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Embarque máx (min)" android:textColor="#FFD600" android:textSize="10sp" />
+                          <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp" android:layout_marginEnd="5dp">
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Emb. máx (min)" android:textColor="#FFD600" android:textSize="10sp" />
                               <EditText android:id="@+id/etMaxEmbMin" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:inputType="number" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
                           </LinearLayout>
+                          <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_input_box" android:padding="6dp">
+                              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Valor mín (R$)" android:textColor="#FF5252" android:textSize="10sp" />
+                              <EditText android:id="@+id/etValorMinCorrida" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:hint="0,00" android:textColorHint="#5A6E85" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
+                          </LinearLayout>
+                      </LinearLayout>
+                      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_input_box" android:padding="6dp" android:layout_marginBottom="6dp">
+                          <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="Alerta Trânsito Intenso abaixo de (km/h):" android:textColor="#FFD600" android:textSize="11sp" />
+                          <EditText android:id="@+id/etVelMinTransito" android:layout_width="70dp" android:layout_height="wrap_content" android:gravity="center" android:background="@null" android:hint="15" android:textColorHint="#5A6E85" android:inputType="numberDecimal" android:digits="0123456789.," android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
                       </LinearLayout>
                       <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Palavras bloqueadas (vírgula)" android:textColor="#00A2FF" android:textStyle="bold" android:textSize="11sp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" />
                       <EditText android:id="@+id/etBloqueiosTexto" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_input_box" android:padding="8dp" android:hint="supermercado, atacado, assai" android:textColorHint="#5A6E85" android:textColor="#FFFFFF" android:textSize="13sp" />
@@ -1281,11 +1293,48 @@ jobs:
                   ed.apply()
               }
 
+              private fun normalizarTextoBloqueio(s: String): String {
+                  val semAcento = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
+                      .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
+                  return semAcento.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9\\s]"), " ").replace(Regex("\\s+"), " ").trim()
+              }
+
+              fun extrairTermoBloqueio(endereco: String): String {
+                  val limpoGeral = endereco.trim()
+                  if (limpoGeral.isEmpty()) return ""
+                  val regexLogradouro = Regex("^(?:rua|r\\.?|avenida|av\\.?|travessa|tv\\.?|estrada|estr\\.?|ladeira|lad\\.?|alameda|al\\.?|pra[çc]a|p[çc]a\\.?|rodovia|rod\\.?|via|largo|caminho|conjunto|condom[ií]nio|loteamento)\\b", RegexOption.IGNORE_CASE)
+                  fun limparNumeros(s: String): String {
+                      return s
+                          .replace(Regex("\\b(?:n[º°.]?|num\\.?|quadra|qd\\.?|lote|lt\\.?|bloco|bl\\.?|apt[oº]?\\.?)\\s*[0-9a-zA-Z/-]*", RegexOption.IGNORE_CASE), " ")
+                          .replace(Regex("\\bs\\s*/\\s*n\\b", RegexOption.IGNORE_CASE), " ")
+                          .replace(Regex("\\b[0-9]+[a-zA-Z]?\\b"), " ")
+                          .replace(Regex("\\([^)]*\\)"), " ")
+                          .replace(Regex("\\s+"), " ")
+                          .trim(' ', '-', ',', '.', '/')
+                  }
+                  val partes = limpoGeral.split(",", " - ").map { it.trim() }.filter { it.isNotEmpty() }
+                  // 1. Se alguma parte começar com Rua/Av/Travessa/etc., prioriza esse nome sem números
+                  val parteLogradouro = partes.firstOrNull { regexLogradouro.containsMatchIn(it) }
+                  // 2. Se a primeira parte for nome de estabelecimento (antes da rua), mantém se tiver >= 4 letras
+                  val primeiraLimpa = limparNumeros(partes.firstOrNull().orEmpty())
+                  val logradouroLimpo = limparNumeros(parteLogradouro.orEmpty())
+                  return when {
+                      parteLogradouro != null && partes.firstOrNull() != parteLogradouro && primeiraLimpa.length >= 4 -> primeiraLimpa
+                      logradouroLimpo.length >= 4 -> logradouroLimpo
+                      primeiraLimpa.length >= 3 -> primeiraLimpa
+                      else -> limparNumeros(limpoGeral).ifBlank { limpoGeral }
+                  }
+              }
+
               fun verificarBloqueioTexto(context: Context, origem: String, destino: String): String {
                   val raw = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).getString("bloqueios_texto", "") ?: ""
+                  val origNorm = normalizarTextoBloqueio(origem)
+                  val destNorm = normalizarTextoBloqueio(destino)
                   for (t in raw.split(",", "\n").map { it.trim() }.filter { it.length >= 2 }) {
-                      if (origem.contains(t, true)) return "Embarque: $t"
-                      if (destino.contains(t, true)) return "Destino: $t"
+                      val tNorm = normalizarTextoBloqueio(t)
+                      if (tNorm.length < 2) continue
+                      if (origNorm.contains(tNorm)) return "Embarque: $t"
+                      if (destNorm.contains(tNorm)) return "Destino: $t"
                   }
                   return ""
               }
@@ -1304,17 +1353,23 @@ jobs:
               fun verificarBloqueioZona(context: Context, lat: Double, lng: Double, tipo: String): String {
                   val zonas = JSONArray(context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).getString("zonas_bloqueadas", "[]"))
                   val dist = FloatArray(1)
+                  var alertaAtencao = ""
                   for (i in 0 until zonas.length()) {
                       val z = zonas.getJSONObject(i)
-                      if (z.optString("tipo") == "poly") {
-                          val pts = z.optJSONArray("pts") ?: continue
-                          if (pts.length() >= 3 && pontoNoPoligono(lat, lng, pts)) return "$tipo em Área Bloqueada"
+                      val ehAtencao = z.optString("nivel", "bloqueio").equals("atencao", true)
+                      val dentro = if (z.optString("tipo") == "poly") {
+                          val pts = z.optJSONArray("pts")
+                          pts != null && pts.length() >= 3 && pontoNoPoligono(lat, lng, pts)
                       } else {
                           Location.distanceBetween(lat, lng, z.getDouble("lat"), z.getDouble("lng"), dist)
-                          if (dist[0] <= z.optDouble("raio", 200.0)) return "$tipo em Zona Proibida"
+                          dist[0] <= z.optDouble("raio", 200.0)
+                      }
+                      if (dentro) {
+                          if (!ehAtencao) return "$tipo em Área Bloqueada"
+                          if (alertaAtencao.isEmpty()) alertaAtencao = "ATENCAO:$tipo em Zona de Atenção"
                       }
                   }
-                  return ""
+                  return alertaAtencao
               }
           }
           EOF
@@ -1843,7 +1898,8 @@ jobs:
                       val kmRod = RatoStorage.getKmRodadosJornada(context)
                       val comb = RatoStorage.getCombustivelJornada(context)
                       val gastosManuais = prefs.getFloat("gastos_dia", 0f).toDouble()
-                      val liqTurno = st.atingido - comb - gastosManuais
+                      val custoFixoDia = prefs.getFloat("custo_fixo_dia", 0f).toDouble().coerceAtLeast(0.0)
+                      val liqTurno = st.atingido - comb - gastosManuais - custoFixoDia
                       val rKmReal = if (kmRod > 0.2) st.atingido / kmRod else 0.0
                       val manutMsg = RatoStorage.getAlertaManutencao(context)
 
@@ -1953,17 +2009,25 @@ jobs:
                       val notaBaixa = dados.nota > 0.0 && dados.nota < notaMin
                       val maxEmbKm = prefs.getFloat("max_emb_km", 3.0f).toDouble()
                       val maxEmbMin = prefs.getInt("max_emb_min", 10)
+                      val valorMin = prefs.getFloat("valor_min_corrida", 0f).toDouble()
+                      val valorBaixo = valorMin > 0.0 && dados.valor < valorMin
                       val embarqueLongo = (maxEmbKm > 0.0 && dados.kmEmbarque > maxEmbKm) || (maxEmbMin > 0 && dados.minEmbarque > maxEmbMin)
+                      val velMinTransito = prefs.getFloat("vel_min_transito", 15.0f).toDouble()
+                      val velMediaKmh = if (dados.minTotal > 0 && dados.kmTotal > 0.0) dados.kmTotal / (dados.minTotal / 60.0) else 0.0
+                      val transitoIntenso = velMinTransito > 0.0 && velMediaKmh > 0.0 && velMediaKmh < velMinTransito
                       val alertaTexto = when {
                           dados.motivoBloqueio.isNotBlank() -> "BLOQUEADO (${dados.motivoBloqueio})"
                           notaBaixa -> String.format(ptBr, "NOTA BAIXA (★%.2f)", dados.nota)
+                          valorBaixo -> String.format(ptBr, "VALOR ABAIXO DO MÍNIMO (R$ %.2f)", dados.valor)
                           embarqueLongo -> String.format(ptBr, "EMBARQUE LONGO (%.1f km • %d min)", dados.kmEmbarque, dados.minEmbarque)
+                          transitoIntenso -> String.format(ptBr, "TRÂNSITO INTENSO (%.0f km/h)", velMediaKmh)
                           else -> ""
                       }
                       val corLed = when {
                           dados.motivoBloqueio.isNotBlank() -> vermelho
                           notaBaixa -> vermelho
-                          kmVerdeOk && horaVerdeOk -> verde
+                          valorBaixo -> vermelho
+                          kmVerdeOk && horaVerdeOk && !transitoIntenso -> verde
                           kmVerdeOk || (dados.minTotal > 0 && horaVerdeOk) || kmAmareloOk -> amarelo
                           else -> vermelho
                       }
@@ -1972,7 +2036,9 @@ jobs:
                       val msgVoz = when {
                           dados.motivoBloqueio.isNotBlank() -> "Atenção, área bloqueada"
                           notaBaixa -> "Atenção, passageiro nota baixa"
+                          valorBaixo -> "Atenção, valor abaixo do mínimo"
                           embarqueLongo -> "Atenção, embarque longo, $kmFalado"
+                          transitoIntenso -> "Atenção, trânsito intenso, $kmFalado"
                           corLed == verde -> "Ótima, $kmFalado"
                           corLed == amarelo -> "Média, $kmFalado"
                           else -> "Ruim, $kmFalado"
@@ -2160,7 +2226,8 @@ jobs:
                       if (alertaTexto.isNotBlank()) {
                           tvAlerta.visibility = View.VISIBLE
                           tvAlerta.text = alertaTexto
-                          tvAlerta.setTextColor(Color.parseColor("#FF5252"))
+                          val ehAvisoAmarelo = alertaTexto.startsWith("TRÂNSITO") || alertaTexto.startsWith("EMBARQUE")
+                          tvAlerta.setTextColor(Color.parseColor(if (ehAvisoAmarelo) "#FFD600" else "#FF5252"))
                       } else tvAlerta.visibility = View.GONE
 
                       val tvResumo = view.findViewById<TextView>(R.id.tvSlimResumo)
@@ -2265,10 +2332,20 @@ jobs:
                       if (end.isNotBlank()) buscarCoordenadas(end) { lat, lng ->
                           if (lat != null && lng != null) {
                               val m = RatoStorage.verificarBloqueioZona(context, lat, lng, tipo)
-                              if (m.isNotBlank()) {
+                              if (m.startsWith("ATENCAO:")) {
+                                  val msgAt = m.removePrefix("ATENCAO:")
+                                  if (c.getCorSemaforo() != Color.parseColor("#FF1744")) {
+                                      c.setCorSemaforo(Color.parseColor("#FFD600"), animar = false)
+                                  }
+                                  tv.visibility = View.VISIBLE
+                                  tv.text = "ATENÇÃO ($msgAt)"
+                                  tv.setTextColor(Color.parseColor("#FFD600"))
+                                  falar("Atenção, zona de atenção")
+                              } else if (m.isNotBlank()) {
                                   c.setCorSemaforo(Color.parseColor("#FF1744"), animar = false)
                                   tv.visibility = View.VISIBLE
                                   tv.text = "BLOQUEADO ($m)"
+                                  tv.setTextColor(Color.parseColor("#FF5252"))
                                   falar("Atenção, área bloqueada")
                               }
                           }
@@ -2282,7 +2359,10 @@ jobs:
                       if (end.isNotBlank()) buscarCoordenadas(end) { lat, lng ->
                           if (lat != null && lng != null) {
                               val m = RatoStorage.verificarBloqueioZona(context, lat, lng, tipo)
-                              if (m.isNotBlank()) { c.setCorLed(Color.parseColor("#FF1744")); b.visibility = View.VISIBLE; tv.text = "BLOQUEADO ($m)"; falar("Atenção, área bloqueada") }
+                              if (m.startsWith("ATENCAO:")) {
+                                  val msgAt = m.removePrefix("ATENCAO:")
+                                  c.setCorLed(Color.parseColor("#FFD600")); b.visibility = View.VISIBLE; tv.text = "ATENÇÃO ($msgAt)"; tv.setTextColor(Color.parseColor("#FFD600")); falar("Atenção, zona de atenção")
+                              } else if (m.isNotBlank()) { c.setCorLed(Color.parseColor("#FF1744")); b.visibility = View.VISIBLE; tv.text = "BLOQUEADO ($m)"; tv.setTextColor(Color.parseColor("#FF5252")); falar("Atenção, área bloqueada") }
                           }
                       }
                   }
@@ -3243,6 +3323,16 @@ jobs:
                   val idxAceitar = linhas.indexOfFirst { it.equals("Aceitar", true) || it.contains("Aceitar por", true) }
                   val idxAceitarPor = linhas.indexOfFirst { it.contains("Aceitar por", true) }
                   val eh99 = detectarPlataforma(ultimoPacote) == "99"
+                  val naAbaSolicitacoes99 = eh99 && linhas.take(10).any {
+                      val low = it.lowercase(Locale.ROOT)
+                      low.contains("solicitações") || low.contains("solicitacoes")
+                  }
+                  val temCardOferta99Ativo = idxAceitar != -1 || idxAceitarPor != -1 || linhas.any { it.contains("Negocia", true) }
+                  if (naAbaSolicitacoes99 && !temCardOferta99Ativo) {
+                      assinaturaCandidata = ""
+                      leiturasCandidata = 0
+                      return false
+                  }
                   val temValorOferta99 = linhas.indices.any { i ->
                       val anterior = if (i > 0) linhas[i - 1] else ""
                       val seguinte = if (i < linhas.lastIndex) linhas[i + 1] else ""
@@ -3548,6 +3638,11 @@ jobs:
           class HistoricoActivity : AppCompatActivity() {
               private var diaSelecionadoIso: String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
               private var somenteAceitas: Boolean = false
+              private var filtroOrigem: String = ""
+              private var filtroDestino: String = ""
+              private var filtroMinRkm: Double = 0.0
+              private var filtroMinRhora: Double = 0.0
+              private var filtroMinValor: Double = 0.0
 
               override fun onCreate(s: Bundle?) { super.onCreate(s); carregar() }
 
@@ -3626,20 +3721,94 @@ jobs:
                   }
                   navDia.addView(btnPrev); navDia.addView(tvDiaAtual); navDia.addView(btnNext)
                   root.addView(navDia)
-                  root.addView(AppCompatButton(this).apply {
-                      text = if (somenteAceitas) "Mostrar todas as corridas" else "Filtrar: somente corridas aceitas"
-                      isAllCaps = false; textSize = 12f; setTextColor(Color.WHITE)
+                  val boxFiltros = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL; setBackgroundResource(R.drawable.bg_card_ui); setPadding(14, 12, 14, 12)
+                      layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 10 }
+                  }
+                  val linhaTxt = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 6 } }
+                  val etFOrig = android.widget.EditText(this).apply {
+                      hint = "Origem"; setHintTextColor(Color.parseColor("#6E8299")); setTextColor(Color.WHITE); textSize = 12f; setSingleLine(true)
+                      setBackgroundResource(R.drawable.bg_input_box); setPadding(12, 8, 12, 8); setText(filtroOrigem)
+                      layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 6 }
+                  }
+                  val etFDest = android.widget.EditText(this).apply {
+                      hint = "Destino"; setHintTextColor(Color.parseColor("#6E8299")); setTextColor(Color.WHITE); textSize = 12f; setSingleLine(true)
+                      setBackgroundResource(R.drawable.bg_input_box); setPadding(12, 8, 12, 8); setText(filtroDestino)
+                      layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+                  }
+                  linhaTxt.addView(etFOrig); linhaTxt.addView(etFDest)
+                  boxFiltros.addView(linhaTxt)
+
+                  val linhaNum = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 6 } }
+                  val etFRkm = android.widget.EditText(this).apply {
+                      hint = "Mín R$/km"; setHintTextColor(Color.parseColor("#6E8299")); setTextColor(Color.WHITE); textSize = 11f; setSingleLine(true)
+                      inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+                      setBackgroundResource(R.drawable.bg_input_box); setPadding(10, 8, 10, 8)
+                      if (filtroMinRkm > 0.0) setText(RatoStorage.formatMoeda(filtroMinRkm))
+                      layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 5 }
+                  }
+                  val etFRh = android.widget.EditText(this).apply {
+                      hint = "Mín R$/h"; setHintTextColor(Color.parseColor("#6E8299")); setTextColor(Color.WHITE); textSize = 11f; setSingleLine(true)
+                      inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+                      setBackgroundResource(R.drawable.bg_input_box); setPadding(10, 8, 10, 8)
+                      if (filtroMinRhora > 0.0) setText(RatoStorage.formatMoeda(filtroMinRhora))
+                      layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 5 }
+                  }
+                  val etFVal = android.widget.EditText(this).apply {
+                      hint = "Mín R$"; setHintTextColor(Color.parseColor("#6E8299")); setTextColor(Color.WHITE); textSize = 11f; setSingleLine(true)
+                      inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+                      setBackgroundResource(R.drawable.bg_input_box); setPadding(10, 8, 10, 8)
+                      if (filtroMinValor > 0.0) setText(RatoStorage.formatMoeda(filtroMinValor))
+                      layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+                  }
+                  linhaNum.addView(etFRkm); linhaNum.addView(etFRh); linhaNum.addView(etFVal)
+                  boxFiltros.addView(linhaNum)
+
+                  val linhaAcoesFiltro = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                  linhaAcoesFiltro.addView(AppCompatButton(this).apply {
+                      text = "Aplicar Filtros"; isAllCaps = false; textSize = 11f; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD)
+                      setBackgroundResource(R.drawable.bg_btn_blue)
+                      layoutParams = LinearLayout.LayoutParams(0, 78, 1f).apply { marginEnd = 5 }
+                      setOnClickListener {
+                          filtroOrigem = etFOrig.text.toString().trim()
+                          filtroDestino = etFDest.text.toString().trim()
+                          filtroMinRkm = etFRkm.text.toString().replace(",", ".").toDoubleOrNull() ?: 0.0
+                          filtroMinRhora = etFRh.text.toString().replace(",", ".").toDoubleOrNull() ?: 0.0
+                          filtroMinValor = etFVal.text.toString().replace(",", ".").toDoubleOrNull() ?: 0.0
+                          carregar()
+                      }
+                  })
+                  linhaAcoesFiltro.addView(AppCompatButton(this).apply {
+                      text = "Limpar"; isAllCaps = false; textSize = 11f; setTextColor(Color.WHITE)
                       setBackgroundResource(R.drawable.bg_btn_dark_blue)
-                      layoutParams = LinearLayout.LayoutParams(-1, 88).apply { bottomMargin = 10 }
+                      layoutParams = LinearLayout.LayoutParams(0, 78, 0.7f).apply { marginEnd = 5 }
+                      setOnClickListener {
+                          filtroOrigem = ""; filtroDestino = ""; filtroMinRkm = 0.0; filtroMinRhora = 0.0; filtroMinValor = 0.0
+                          carregar()
+                      }
+                  })
+                  linhaAcoesFiltro.addView(AppCompatButton(this).apply {
+                      text = if (somenteAceitas) "Todas" else "Aceitas"; isAllCaps = false; textSize = 11f; setTextColor(Color.parseColor("#00E676"))
+                      setBackgroundResource(R.drawable.bg_btn_dark_blue)
+                      layoutParams = LinearLayout.LayoutParams(0, 78, 0.7f)
                       setOnClickListener { somenteAceitas = !somenteAceitas; carregar() }
                   })
+                  boxFiltros.addView(linhaAcoesFiltro)
+                  root.addView(boxFiltros)
 
                   val corridasDoDia = mutableListOf<Pair<Int, JSONObject>>()
                   var somaValor = 0.0
                   var somaKm = 0.0
                   for (i in 0 until arr.length()) {
                       val o = arr.getJSONObject(i)
-                      if (extrairDiaIso(o) == diaSelecionadoIso && (!somenteAceitas || o.optBoolean("aceita", false) || o.optString("status") == "Aceita" || o.optString("status") == "Feita")) {
+                      val passaDia = extrairDiaIso(o) == diaSelecionadoIso
+                      val passaAceita = !somenteAceitas || o.optBoolean("aceita", false) || o.optString("status") == "Aceita" || o.optString("status") == "Feita"
+                      val passaOrig = filtroOrigem.isBlank() || o.optString("origem", "").contains(filtroOrigem, true)
+                      val passaDest = filtroDestino.isBlank() || o.optString("destino", "").contains(filtroDestino, true)
+                      val passaRkm = filtroMinRkm <= 0.0 || o.optDouble("rkm", 0.0) >= filtroMinRkm
+                      val passaRh = filtroMinRhora <= 0.0 || o.optDouble("rhora", 0.0) >= filtroMinRhora
+                      val passaVal = filtroMinValor <= 0.0 || o.optDouble("valor", 0.0) >= filtroMinValor
+                      if (passaDia && passaAceita && passaOrig && passaDest && passaRkm && passaRh && passaVal) {
                           corridasDoDia.add(i to o)
                           somaValor += o.optDouble("valor", 0.0)
                           somaKm += o.optDouble("km", 0.0)
@@ -3818,14 +3987,7 @@ jobs:
                           layoutParams = LinearLayout.LayoutParams(0, 78, 1f)
                           setOnClickListener {
                               if (dest.isBlank()) { Toast.makeText(this@HistoricoActivity, "Sem destino para bloquear", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
-                              val partePrincipal = dest.substringBefore(",").substringBefore(" - ").trim()
-                              val semNumero = partePrincipal
-                                  .replace(Regex("\\b(?:n[º°.]?|num\\.?)\\s*[0-9a-zA-Z/-]+", RegexOption.IGNORE_CASE), "")
-                                  .replace(Regex("\\bs\\s*/\\s*n\\b", RegexOption.IGNORE_CASE), "")
-                                  .replace(Regex("\\s+[0-9]+[a-zA-Z]?$"), "")
-                                  .replace(Regex("\\s+"), " ")
-                                  .trim()
-                              val termo = semNumero.ifBlank { partePrincipal.ifBlank { dest.trim() } }
+                              val termo = RatoStorage.extrairTermoBloqueio(dest)
                               val atual = prefs.getString("bloqueios_texto", "") ?: ""
                               val lista = atual.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
                               if (lista.none { it.equals(termo, true) }) {
@@ -4145,10 +4307,13 @@ jobs:
                           button.on{background:#00A2FF;color:#fff}
                           button.del{border-color:#FF5252;color:#FF5252}
                           button.del.on{background:#FF5252;color:#fff}
+                          button.warn{border-color:#FFD600;color:#FFD600}
+                          button.warn.on{background:#FFD600;color:#000}
                           #map{height:calc(100% - 88px);width:100%}
                         </style></head><body>
                         <div id='search'><input id='q' placeholder='Ex: supermercado, atacado, bairro ou rua...'/><button onclick='buscar()'>RISCAR</button></div>
                         <div id='bar'>
+                          <button id='btnNivel' class='del on' onclick='alternarNivel(this)'>Cor: Bloqueio</button>
                           <button id='btnPoly' class='on' onclick='setModo("poly",0,this)'>Riscar</button>
                           <button class='del' onclick='setModo("erase",0,this)'>Apagar</button>
                           <button onclick='setModo("circle",100,this)'>100m</button>
@@ -4164,14 +4329,29 @@ jobs:
                           L.circleMarker([$gpsLat,$gpsLng],{radius:6,color:'#00A2FF',fillColor:'#00A2FF',fillOpacity:1}).addTo(m);
                           var zonas=$z; if(!Array.isArray(zonas)) zonas=[];
                           var layers=[];
-                          var modo='poly',raio=200,des=false,pts=[],lin=null; m.dragging.disable();
+                          var modo='poly',nivelAtual='bloqueio',raio=200,des=false,pts=[],lin=null; m.dragging.disable();
+
+                          function alternarNivel(btn){
+                            if(nivelAtual==='bloqueio'){
+                              nivelAtual='atencao';
+                              btn.textContent='Cor: Atenção';
+                              btn.className='warn on';
+                            } else {
+                              nivelAtual='bloqueio';
+                              btn.textContent='Cor: Bloqueio';
+                              btn.className='del on';
+                            }
+                          }
 
                           function renderAll(){
                             layers.forEach(l=>m.removeLayer(l)); layers=[];
                             zonas.forEach(function(z,idx){
+                              var ehAt = z.nivel==='atencao';
+                              var corB = ehAt ? '#FFD600' : 'red';
+                              var corF = ehAt ? '#FFD600' : '#f03';
                               var lyr = (z.tipo==='poly'&&z.pts)
-                                ? L.polygon(z.pts,{color:'red',fillColor:'#f03',fillOpacity:0.35})
-                                : L.circle([z.lat,z.lng],{color:'red',fillColor:'#f03',fillOpacity:0.35,radius:z.raio||100});
+                                ? L.polygon(z.pts,{color:corB,fillColor:corF,fillOpacity:0.35})
+                                : L.circle([z.lat,z.lng],{color:corB,fillColor:corF,fillOpacity:0.35,radius:z.raio||100});
                               lyr.on('click',function(){
                                 if(modo==='erase'){
                                   zonas.splice(idx,1);
@@ -4187,12 +4367,13 @@ jobs:
 
                           function setModo(md,r,btn){
                             modo=md; raio=r;
-                            document.querySelectorAll('#bar button').forEach(b=>b.classList.remove('on'));
+                            document.querySelectorAll('#bar button').forEach(b=>{ if(b.id!=='btnNivel') b.classList.remove('on'); });
                             btn.classList.add('on');
                             if(modo==='poly') m.dragging.disable(); else m.dragging.enable();
                           }
 
                           function addZona(z,msg){
+                            if(!z.nivel) z.nivel = nivelAtual;
                             zonas.push(z); AndroidBridge.salvarLista(JSON.stringify(zonas)); renderAll();
                             if(msg) AndroidBridge.avisar(msg);
                           }
@@ -4408,7 +4589,8 @@ jobs:
                   val kmRod = RatoStorage.getKmRodadosJornada(this)
                   val comb = RatoStorage.getCombustivelJornada(this)
                   val custoKm = RatoStorage.calcularCustoPorKm(this)
-                  val custoTotal = (kmRod * custoKm) + gastosMan
+                  val custoFixoDia = prefs.getFloat("custo_fixo_dia", 0f).toDouble().coerceAtLeast(0.0)
+                  val custoTotal = (kmRod * custoKm) + gastosMan + custoFixoDia
                   val liquido = bruto - custoTotal
 
                   var acumMs = prefs.getLong("jornada_acumulado_ms", 0L)
@@ -4483,6 +4665,7 @@ jobs:
                     </div>
                     <div class='card'><div class='t'>FATURAMENTO POR APLICATIVO (HOJE)</div><div id='apps'>Sem corridas registradas.</div></div>
                     <div class='card'><div class='t'>COMPARATIVO SEMANAL: UBER × 99 (7 DIAS)</div><div id='compSemana'>Sem dados nos últimos 7 dias.</div></div>
+                    <div class='card'><div class='t'>GRÁFICO &amp; COMPARATIVO POR DIA (GERAL DO DIA)</div><div id='porDia'>Sem dados diários ainda.</div></div>
                     <div class='card'><div class='t'>TRAJETO GPS &amp; PONTOS DE CORRIDAS</div><div id='map'></div></div>
                     <div class='card'><div class='t'>MELHORES LOCAIS (R$/KM e R$/HORA)</div><div id='melhores'>Sem dados ainda.</div></div>
                     <div class='card'><div class='t'>PIORES LOCAIS</div><div id='piores'>Sem dados ainda.</div></div>
@@ -4503,6 +4686,33 @@ jobs:
                           return '<div style="margin-bottom:8px"><b>'+k+'</b> ('+d.n+' corridas) • Total: <b>R$ '+f(d.v)+'</b><br><span class=ok>Média: R$ '+f(rkm)+'/km</span> | <span style="color:#00A2FF">R$ '+f(rh)+'/h</span></div>';
                         });
                         if(rows.length) document.getElementById('compSemana').innerHTML=rows.join('<hr style=border-color:#1A2639>');
+                      })();
+                      (function(){
+                        if(!baseAnalise || !baseAnalise.length) return;
+                        var dias={};
+                        baseAnalise.forEach(c=>{
+                          var iso=c.dia_iso||'';
+                          if(!iso) return;
+                          if(!dias[iso]) dias[iso]={iso:iso,br:c.dia_br||iso,n:0,v:0,liq:0,km:0,min:0};
+                          dias[iso].n++;
+                          dias[iso].v+=(Number(c.valor)||0);
+                          dias[iso].liq+=(Number(c.liq)||Number(c.valor)||0);
+                          dias[iso].km+=(Number(c.km)||0);
+                          dias[iso].min+=(Number(c.min)||0);
+                        });
+                        var lista=Object.values(dias).sort((a,b)=>b.iso.localeCompare(a.iso)).slice(0,14);
+                        if(!lista.length) return;
+                        var maxV=Math.max(1,...lista.map(x=>x.v));
+                        var f=v=>Number(v).toFixed(2).replace('.',',');
+                        document.getElementById('porDia').innerHTML=lista.map(d=>{
+                          var rkm=d.km>0?d.v/d.km:0, rh=d.min>0?(d.v/d.min)*60:0;
+                          var w=Math.max(18,Math.round((d.v/maxV)*170));
+                          return '<div style="margin-bottom:10px">'
+                            +'<div class=bar-row style="margin:2px 0"><div style="width:74px;color:#A0B4CC;font-size:11px"><b>'+d.br.slice(0,5)+'</b></div>'
+                            +'<div class=bar-fill style="width:'+w+'px"></div><div><b>R$ '+f(d.v)+'</b></div></div>'
+                            +'<div style="font-size:10px;color:#A0B4CC;padding-left:4px">'+d.n+' corridas • Líq: <span class=ok>R$ '+f(d.liq)+'</span> • '+d.km.toFixed(1).replace('.',',')+' km • R$ '+f(rkm)+'/km • R$ '+f(rh)+'/h</div>'
+                            +'</div>';
+                        }).join('<hr style=border-color:#1A2639>');
                       })();
                       var m=L.map('map').setView([-12.9714,-38.5014],12);
                       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(m);
@@ -4991,7 +5201,7 @@ jobs:
                   val cbMetaTela = findViewById<CheckBox>(R.id.cbMostrarMetaTela); val cbMetaDin = findViewById<CheckBox>(R.id.cbUsarMetaDinamica)
                   btnIniciar = findViewById(R.id.btnIniciarJornada); btnPausar = findViewById(R.id.btnPausarJornada); boxControles = findViewById(R.id.boxControlesJornada)
 
-                  val etConsumo = findViewById<EditText>(R.id.etConsumo); val etPrecoComb = findViewById<EditText>(R.id.etPrecoComb); etCustoExtra = findViewById(R.id.etCustoExtra)
+                  val etConsumo = findViewById<EditText>(R.id.etConsumo); val etPrecoComb = findViewById<EditText>(R.id.etPrecoComb); etCustoExtra = findViewById(R.id.etCustoExtra); val etCustoFixoDia = findViewById<EditText>(R.id.etCustoFixoDia)
                   val cbVoz = findViewById<CheckBox>(R.id.cbAlertaVoz); val etNotaMin = findViewById<EditText>(R.id.etNotaMin)
 
                   val cbRec = findViewById<CheckBox>(R.id.cbMostrarRec); val cbLivePanico = findViewById<CheckBox>(R.id.cbLivePanico); val cbPanicoVol = findViewById<CheckBox>(R.id.cbPanicoVolume); val cbDashAuto = findViewById<CheckBox>(R.id.cbDashcamAuto); val cbAudio = findViewById<CheckBox>(R.id.cbCamAudio); val cbLoop = findViewById<CheckBox>(R.id.cbCamLoop)
@@ -5006,7 +5216,7 @@ jobs:
                   cbCardSlim.visibility = View.GONE
                   etKmVerde = findViewById(R.id.etKmVerde); val etKmA = findViewById<EditText>(R.id.etKmAmarelo); val etHV = findViewById<EditText>(R.id.etHoraVerde)
                   val etT = findViewById<EditText>(R.id.etTempoCard); val etCid = findViewById<EditText>(R.id.etCidadePadrao); val etBloq = findViewById<EditText>(R.id.etBloqueiosTexto)
-                  val etMaxEmbKm = findViewById<EditText>(R.id.etMaxEmbKm); val etMaxEmbMin = findViewById<EditText>(R.id.etMaxEmbMin)
+                  val etMaxEmbKm = findViewById<EditText>(R.id.etMaxEmbKm); val etMaxEmbMin = findViewById<EditText>(R.id.etMaxEmbMin); val etValorMinCorrida = findViewById<EditText>(R.id.etValorMinCorrida); val etVelMinTransito = findViewById<EditText>(R.id.etVelMinTransito)
 
                   etMeta.setText(prefs.getFloat("meta_dia", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
                   etHoras.setText(prefs.getString("horas_dia_hhmm", "")?.takeIf { RatoStorage.parseHHMMtoMin(it) > 0 } ?: "")
@@ -5016,6 +5226,7 @@ jobs:
                   etConsumo.setText(prefs.getFloat("consumo_kml", 0f).takeIf { it > 0f }?.let { String.format(Locale("pt", "BR"), "%.1f", it) } ?: "")
                   etPrecoComb.setText(prefs.getFloat("preco_comb", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
                   etCustoExtra.setText(prefs.getFloat("custo_extra_km", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
+                  etCustoFixoDia.setText(prefs.getFloat("custo_fixo_dia", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
                   cbVoz.isChecked = prefs.getBoolean("alerta_voz", true)
                   etNotaMin.setText(prefs.getFloat("nota_minima", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
 
@@ -5035,6 +5246,8 @@ jobs:
                   etBloq.setText(prefs.getString("bloqueios_texto", "supermercado, atacado, assai"))
                   etMaxEmbKm.setText(String.format(Locale("pt", "BR"), "%.1f", prefs.getFloat("max_emb_km", 3.0f)))
                   etMaxEmbMin.setText(prefs.getInt("max_emb_min", 10).toString())
+                  etValorMinCorrida.setText(prefs.getFloat("valor_min_corrida", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
+                  etVelMinTransito.setText(prefs.getFloat("vel_min_transito", 15f).takeIf { it > 0f }?.toInt()?.toString() ?: "")
 
                   findViewById<Button>(R.id.btnHistorico).setOnClickListener { startActivity(Intent(this, HistoricoActivity::class.java)) }
                   findViewById<Button>(R.id.btnMapaBloqueio).setOnClickListener { startActivity(Intent(this, MapaBloqueioActivity::class.java)) }
@@ -5132,6 +5345,7 @@ jobs:
                           .putFloat("consumo_kml", etConsumo.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
                           .putFloat("preco_comb", etPrecoComb.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
                           .putFloat("custo_extra_km", etCustoExtra.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
+                          .putFloat("custo_fixo_dia", etCustoFixoDia.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
                           .putBoolean("alerta_voz", cbVoz.isChecked).putFloat("nota_minima", etNotaMin.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
                           .putBoolean("mostrar_rec", cbRec.isChecked).putBoolean("live_panico", cbLivePanico.isChecked).putBoolean("panico_volume", cbPanicoVol.isChecked).putBoolean("dashcam_auto", cbDashAuto.isChecked).putBoolean("cam_audio", cbAudio.isChecked).putBoolean("cam_loop", cbLoop.isChecked)
                           .putBoolean("cam_frontal", rgLente.checkedRadioButtonId != R.id.rbCamTraseira).putInt("cam_res", res)
@@ -5147,6 +5361,8 @@ jobs:
                           .putString("cidade_padrao", etCid.text.toString().trim())
                           .putFloat("max_emb_km", etMaxEmbKm.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
                           .putInt("max_emb_min", etMaxEmbMin.text.toString().toIntOrNull() ?: 0)
+                          .putFloat("valor_min_corrida", etValorMinCorrida.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
+                          .putFloat("vel_min_transito", etVelMinTransito.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
                           .putString("bloqueios_texto", etBloq.text.toString().trim()).apply()
                       // Aceita moeda no padrão brasileiro (1.234,56) e decimal simples (1234.56).
                       // Campo vazio ou inválido não zera o atingido que já foi calculado automaticamente.
@@ -5229,7 +5445,56 @@ jobs:
 
                   btnIniciar.setOnClickListener { salvarTudo(false); RatoStorage.iniciarJornada(this); etAtingido.setText("0,00"); om.atualizarWidgetMeta(forcar = true); atualizarBotoesJornada() }
                   btnPausar.setOnClickListener { RatoStorage.alternarPausaJornada(this); om.atualizarWidgetMeta(forcar = true); atualizarBotoesJornada() }
-                  findViewById<Button>(R.id.btnPararJornada).setOnClickListener { RatoStorage.pararJornada(this); om.atualizarWidgetMeta(forcar = true); atualizarBotoesJornada() }
+                  findViewById<Button>(R.id.btnPararJornada).setOnClickListener {
+                      RatoStorage.pararJornada(this)
+                      om.atualizarWidgetMeta(forcar = true)
+                      atualizarBotoesJornada()
+                      val ptBr = Locale("pt", "BR")
+                      val bruto = prefs.getFloat("atingido_dia", 0f).toDouble()
+                      val kmRod = RatoStorage.getKmRodadosJornada(this)
+                      val comb = RatoStorage.getCombustivelJornada(this)
+                      val gastosMan = prefs.getFloat("gastos_dia", 0f).toDouble()
+                      val fixoDia = prefs.getFloat("custo_fixo_dia", 0f).toDouble().coerceAtLeast(0.0)
+                      val custoTotal = (kmRod * RatoStorage.calcularCustoPorKm(this)) + gastosMan + fixoDia
+                      val liq = bruto - custoTotal
+                      val acumMs = prefs.getLong("jornada_acumulado_ms", 0L)
+                      val tempoStr = RatoStorage.formatMinToHHMM((acumMs / 60_000L).toInt()).replace(":", "h ") + "m"
+                      val horasTrab = if (acumMs >= 60_000L) acumMs / 3_600_000.0 else 0.0
+                      val rHora = if (horasTrab > 0.0) bruto / horasTrab else 0.0
+                      val dataHoje = java.text.SimpleDateFormat("dd/MM/yyyy", ptBr).format(java.util.Date())
+                      val resumoMsg = String.format(
+                          ptBr,
+                          "*FECHAMENTO CORRIDA CERTA (%s)*\n" +
+                              "• Tempo: %s | GPS: %.1f km\n" +
+                              "• Bruto: R$ %.2f (R$ %.2f/h)\n" +
+                              "• Combustível: R$ %.2f\n" +
+                              "• Gastos extras: R$ %.2f\n" +
+                              "• Custo fixo diário: R$ %.2f\n" +
+                              "• *Lucro Líquido: R$ %.2f*",
+                          dataHoje, tempoStr, kmRod, bruto, rHora, comb, gastosMan, fixoDia, liq
+                      )
+                      AlertDialog.Builder(this)
+                          .setTitle("Fechamento da Jornada")
+                          .setMessage(resumoMsg.replace("*", ""))
+                          .setPositiveButton("Enviar no WhatsApp") { _, _ ->
+                              try {
+                                  val i = Intent(Intent.ACTION_SEND).apply {
+                                      type = "text/plain"
+                                      putExtra(Intent.EXTRA_TEXT, resumoMsg)
+                                      setPackage("com.whatsapp")
+                                  }
+                                  startActivity(i)
+                              } catch (_: Exception) {
+                                  val i = Intent(Intent.ACTION_SEND).apply {
+                                      type = "text/plain"
+                                      putExtra(Intent.EXTRA_TEXT, resumoMsg)
+                                  }
+                                  startActivity(Intent.createChooser(i, "Enviar resumo da jornada"))
+                              }
+                          }
+                          .setNegativeButton("Fechar", null)
+                          .show()
+                  }
                   findViewById<Button>(R.id.btnSalvar).setOnClickListener { salvarTudo(true) }
                   findViewById<Button>(R.id.btnTestar).setOnClickListener {
                       salvarTudo(false)
