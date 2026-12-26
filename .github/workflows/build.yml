@@ -139,6 +139,7 @@ jobs:
                   <activity android:name=".RelatorioActivity" android:exported="false" />
                   <activity android:name=".MetaMensalActivity" android:exported="false" />
                   <activity android:name=".FlightActivity" android:exported="false" />
+                  <activity android:name=".LiveEmergenciaActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
                   <service android:name=".RatoAccessibilityService" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true">
                       <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
                       <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service_config" />
@@ -422,6 +423,7 @@ jobs:
                           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Câmera de Segurança &amp; Pânico" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
                       </LinearLayout>
                       <CheckBox android:id="@+id/cbMostrarRec" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ícone flutuante arrastável (segure p/ Pânico GPS)" android:textColor="#FFFFFF" android:textSize="12sp" android:buttonTint="#00A2FF" />
+                      <CheckBox android:id="@+id/cbLivePanico" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Abrir Live de Emergência ao vivo ao acionar Pânico" android:textColor="#FF5252" android:textSize="12sp" android:buttonTint="#FF1744" />
                       <CheckBox android:id="@+id/cbCamAudio" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gravar áudio junto com o vídeo" android:textColor="#CCCCCC" android:textSize="12sp" android:buttonTint="#00A2FF" />
                       <CheckBox android:id="@+id/cbCamLoop" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gravação em Loop (apaga vídeos com +2h)" android:textColor="#CCCCCC" android:textSize="12sp" android:buttonTint="#00A2FF" />
                       <RadioGroup android:id="@+id/rgCamLente" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
@@ -613,7 +615,10 @@ jobs:
                   <TextView android:id="@+id/tvMapTimer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#00A2FF" android:textStyle="bold" android:textSize="10sp" android:layout_marginStart="6dp" android:visibility="gone" />
                   <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnFecharMapa" android:layout_width="34dp" android:layout_height="30dp" android:text="X" android:textSize="11sp" android:background="@drawable/bg_btn_red" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginStart="6dp" />
               </LinearLayout>
-              <WebView android:id="@+id/webStreetView" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="#101820" />
+              <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+                  <WebView android:id="@+id/webStreetView" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#101820" />
+                  <TextView android:id="@+id/btnRedimensionarMapa" android:layout_width="32dp" android:layout_height="32dp" android:layout_gravity="bottom|end" android:gravity="center" android:text="◢" android:textColor="#00C6FF" android:textSize="16sp" android:background="#CC0A182E" android:clickable="true" android:focusable="true" android:contentDescription="Arraste para redimensionar o mapa" />
+              </FrameLayout>
           </br.com.etechsolutions.corridacerta.LedBorderLayout>
           EOF
 
@@ -1549,16 +1554,43 @@ jobs:
                   try { tts?.speak(texto, TextToSpeech.QUEUE_FLUSH, null, "rato_tts") } catch (_: Exception) {}
               }
 
+              private fun abrirLiveEmergencia(streamId: String, msgCompartilhar: String) {
+                  try {
+                      val i = Intent(context, LiveEmergenciaActivity::class.java).apply {
+                          putExtra("stream_id", streamId)
+                          putExtra("msg_emergencia", msgCompartilhar)
+                          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                      }
+                      context.startActivity(i)
+                  } catch (_: Exception) {
+                      Toast.makeText(context, "Não foi possível abrir a Live de Emergência.", Toast.LENGTH_LONG).show()
+                  }
+              }
+
               private fun dispararPanico() {
                   val prefs = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                   val destino = prefs.getString("panico_contato", "")?.trim() ?: ""
+                  val usarLive = prefs.getBoolean("live_panico", true)
                   val coord = RatoStorage.obterUltimaLocalizacao(context)
                   val linkMaps = if (coord != null) {
                       String.format(Locale.US, "https://maps.google.com/?q=%.6f,%.6f", coord.first, coord.second)
                   } else {
                       "GPS indisponível no momento"
                   }
-                  val msg = "ALERTA DE EMERGÊNCIA! Preciso de ajuda urgente. Minha localização atual: $linkMaps"
+                  val streamId = "cc${System.currentTimeMillis() % 1_000_000L}${(100..999).random()}"
+                  val linkLive = "https://vdo.ninja/?view=$streamId&autoplay"
+                  val msg = if (usarLive) {
+                      "ALERTA DE EMERGÊNCIA! Preciso de ajuda urgente. Localização: $linkMaps | Câmera AO VIVO: $linkLive"
+                  } else {
+                      "ALERTA DE EMERGÊNCIA! Preciso de ajuda urgente. Minha localização atual: $linkMaps"
+                  }
+
+                  if (usarLive) {
+                      // Libera câmera e microfone da dashcam antes de abrir a live
+                      dashcam.parar()
+                      audioNote.parar { }
+                  }
+
                   try {
                       val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                       cm.setPrimaryClip(ClipData.newPlainText("PanicoGPS", msg))
@@ -1589,6 +1621,11 @@ jobs:
                       }
                   } catch (_: Exception) {
                       Toast.makeText(context, "Configure o contato de pânico no app!", Toast.LENGTH_LONG).show()
+                  }
+
+                  if (usarLive) {
+                      // Aguarda o envio automático no WhatsApp e abre a transmissão ao vivo dentro do app
+                      handler.postDelayed({ abrirLiveEmergencia(streamId, msg) }, 3500L)
                   }
               }
 
@@ -2338,6 +2375,44 @@ jobs:
                                       else -> false
                                   }
                               }
+                              val btnResize = v.findViewById<View>(R.id.btnRedimensionarMapa)
+                              var rW = 0; var rH = 0; var rX = 0f; var rY = 0f
+                              btnResize.setOnTouchListener { _, ev ->
+                                  val dm = context.resources.displayMetrics
+                                  val minW = (200 * dm.density).toInt()
+                                  val maxW = (dm.widthPixels * 0.98).toInt().coerceAtLeast(minW)
+                                  val minH = (180 * dm.density).toInt()
+                                  val maxH = (dm.heightPixels * 0.85).toInt().coerceAtLeast(minH)
+                                  when (ev.action) {
+                                      MotionEvent.ACTION_DOWN -> {
+                                          painelParams?.let { p -> rW = p.width; rH = p.height }
+                                          rX = ev.rawX; rY = ev.rawY
+                                          true
+                                      }
+                                      MotionEvent.ACTION_MOVE -> {
+                                          painelParams?.let { p ->
+                                              p.width = (rW + (ev.rawX - rX).toInt()).coerceIn(minW, maxW)
+                                              p.height = (rH + (ev.rawY - rY).toInt()).coerceIn(minH, maxH)
+                                              p.x = p.x.coerceIn(0, (dm.widthPixels - p.width).coerceAtLeast(0))
+                                              p.y = p.y.coerceIn(0, (dm.heightPixels - p.height).coerceAtLeast(0))
+                                              try { wm.updateViewLayout(v, p) } catch (_: Exception) {}
+                                          }
+                                          true
+                                      }
+                                      MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                                          painelParams?.let { p ->
+                                              context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE).edit()
+                                                  .putInt("map_w", p.width)
+                                                  .putInt("map_h", p.height)
+                                                  .putInt("map_x", p.x)
+                                                  .putInt("map_y", p.y)
+                                                  .apply()
+                                          }
+                                          true
+                                      }
+                                      else -> false
+                                  }
+                              }
                               painelMapaView = v
                           } catch (_: Exception) {}
                       }
@@ -2441,12 +2516,20 @@ jobs:
                           val prefsMapa = context.getSharedPreferences("rato_prefs", Context.MODE_PRIVATE)
                           // Em tablets, o mapa fica como painel compacto lateral (25% da largura).
                           // Em celulares, preserva a largura ampla atual para manter a leitura do destino.
-                          val larguraMapa = if (context.resources.configuration.smallestScreenWidthDp >= 600) {
+                          val minW = (200 * dm.density).toInt()
+                          val maxW = (dm.widthPixels * 0.98).toInt().coerceAtLeast(minW)
+                          val minH = (180 * dm.density).toInt()
+                          val maxH = (dm.heightPixels * 0.85).toInt().coerceAtLeast(minH)
+                          val larguraPadrao = if (context.resources.configuration.smallestScreenWidthDp >= 600) {
                               (dm.widthPixels * 0.25).toInt()
                           } else {
                               (dm.widthPixels * 0.94).toInt()
                           }
-                          val alturaMapa = (dm.heightPixels * 0.40).toInt()
+                          val alturaPadrao = (dm.heightPixels * 0.40).toInt()
+                          val wSalva = prefsMapa.getInt("map_w", 0)
+                          val hSalva = prefsMapa.getInt("map_h", 0)
+                          val larguraMapa = (if (wSalva > 0) wSalva else larguraPadrao).coerceIn(minW, maxW)
+                          val alturaMapa = (if (hSalva > 0) hSalva else alturaPadrao).coerceIn(minH, maxH)
                           val xPadrao = ((dm.widthPixels - larguraMapa) / 2).coerceAtLeast(0)
                           val xSalvo = prefsMapa.getInt("map_x", xPadrao).coerceIn(0, (dm.widthPixels - larguraMapa).coerceAtLeast(0))
                           val params = WindowManager.LayoutParams(larguraMapa, alturaMapa, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED, PixelFormat.TRANSLUCENT).apply {
@@ -4444,6 +4527,154 @@ jobs:
           }
           EOF
 
+          cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/LiveEmergenciaActivity.kt
+          package br.com.etechsolutions.corridacerta
+
+          import android.Manifest
+          import android.annotation.SuppressLint
+          import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.graphics.Color
+          import android.graphics.Typeface
+          import android.os.Bundle
+          import android.view.Gravity
+          import android.view.WindowManager
+          import android.webkit.PermissionRequest
+          import android.webkit.WebChromeClient
+          import android.webkit.WebSettings
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import android.widget.Button
+          import android.widget.LinearLayout
+          import android.widget.TextView
+          import android.widget.Toast
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.app.ActivityCompat
+          import androidx.core.content.ContextCompat
+          import androidx.core.view.ViewCompat
+          import androidx.core.view.WindowInsetsCompat
+
+          class LiveEmergenciaActivity : AppCompatActivity() {
+              private lateinit var webLive: WebView
+              private var streamId = ""
+              private var msgEmergencia = ""
+
+              @SuppressLint("SetJavaScriptEnabled")
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
+                  streamId = intent.getStringExtra("stream_id").orEmpty()
+                      .ifBlank { "cc${System.currentTimeMillis() % 1_000_000L}${(100..999).random()}" }
+                  val linkViewer = "https://vdo.ninja/?view=$streamId&autoplay"
+                  msgEmergencia = intent.getStringExtra("msg_emergencia").orEmpty()
+                      .ifBlank { "ALERTA DE EMERGÊNCIA! Câmera AO VIVO: $linkViewer" }
+
+                  val root = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      setBackgroundColor(Color.parseColor("#060A12"))
+                  }
+                  ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+                      val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                      v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                      insets
+                  }
+
+                  val topo = LinearLayout(this).apply {
+                      orientation = LinearLayout.HORIZONTAL
+                      gravity = Gravity.CENTER_VERTICAL
+                      setBackgroundColor(Color.parseColor("#8A0000"))
+                      setPadding(16, 12, 16, 12)
+                  }
+                  topo.addView(TextView(this).apply {
+                      text = "● LIVE DE EMERGÊNCIA ATIVA"
+                      setTextColor(Color.WHITE)
+                      textSize = 13f
+                      setTypeface(null, Typeface.BOLD)
+                      layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+                  })
+                  topo.addView(Button(this).apply {
+                      text = "Reenviar"
+                      textSize = 11f
+                      setOnClickListener {
+                          val i = Intent(Intent.ACTION_SEND).apply {
+                              type = "text/plain"
+                              putExtra(Intent.EXTRA_TEXT, msgEmergencia)
+                          }
+                          startActivity(Intent.createChooser(i, "Compartilhar link da Live"))
+                      }
+                  })
+                  topo.addView(Button(this).apply {
+                      text = "Encerrar"
+                      textSize = 11f
+                      setOnClickListener { finish() }
+                  })
+                  root.addView(topo)
+
+                  webLive = WebView(this).apply {
+                      layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
+                      setBackgroundColor(Color.BLACK)
+                      settings.javaScriptEnabled = true
+                      settings.domStorageEnabled = true
+                      settings.mediaPlaybackRequiresUserGesture = false
+                      settings.useWideViewPort = true
+                      settings.loadWithOverviewMode = true
+                      settings.cacheMode = WebSettings.LOAD_DEFAULT
+                      webViewClient = WebViewClient()
+                      webChromeClient = object : WebChromeClient() {
+                          override fun onPermissionRequest(request: PermissionRequest) {
+                              runOnUiThread {
+                                  try {
+                                      request.grant(request.resources)
+                                  } catch (_: Exception) {
+                                      request.deny()
+                                  }
+                              }
+                          }
+                      }
+                  }
+                  root.addView(webLive)
+                  setContentView(root)
+
+                  val temCam = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+                  val temMic = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                  if (!temCam || !temMic) {
+                      ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO), 905)
+                  } else {
+                      iniciarTransmissao()
+                  }
+              }
+
+              private fun iniciarTransmissao() {
+                  val prefs = getSharedPreferences("rato_prefs", MODE_PRIVATE)
+                  val facing = if (prefs.getBoolean("cam_frontal", true)) "user" else "environment"
+                  val urlPush = "https://vdo.ninja/?push=$streamId&autostart&webcam&audio=1&quality=1&facingmode=$facing"
+                  webLive.loadUrl(urlPush)
+              }
+
+              override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+                  super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+                  if (requestCode == 905) {
+                      if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
+                          iniciarTransmissao()
+                      } else {
+                          Toast.makeText(this, "Permita Câmera e Microfone para transmitir a Live.", Toast.LENGTH_LONG).show()
+                          finish()
+                      }
+                  }
+              }
+
+              override fun onDestroy() {
+                  if (::webLive.isInitialized) {
+                      webLive.loadUrl("about:blank")
+                      webLive.stopLoading()
+                      webLive.destroy()
+                  }
+                  super.onDestroy()
+              }
+          }
+          EOF
+
           cat << 'EOF' > app/src/main/java/br/com/etechsolutions/corridacerta/MainActivity.kt
           package br.com.etechsolutions.corridacerta
           import android.Manifest
@@ -4490,7 +4721,7 @@ jobs:
                   val etConsumo = findViewById<EditText>(R.id.etConsumo); val etPrecoComb = findViewById<EditText>(R.id.etPrecoComb); etCustoExtra = findViewById(R.id.etCustoExtra)
                   val cbVoz = findViewById<CheckBox>(R.id.cbAlertaVoz); val etNotaMin = findViewById<EditText>(R.id.etNotaMin)
 
-                  val cbRec = findViewById<CheckBox>(R.id.cbMostrarRec); val cbAudio = findViewById<CheckBox>(R.id.cbCamAudio); val cbLoop = findViewById<CheckBox>(R.id.cbCamLoop)
+                  val cbRec = findViewById<CheckBox>(R.id.cbMostrarRec); val cbLivePanico = findViewById<CheckBox>(R.id.cbLivePanico); val cbAudio = findViewById<CheckBox>(R.id.cbCamAudio); val cbLoop = findViewById<CheckBox>(R.id.cbCamLoop)
                   val rgLente = findViewById<RadioGroup>(R.id.rgCamLente); val rgRes = findViewById<RadioGroup>(R.id.rgCamRes)
                   val etPanico = findViewById<EditText>(R.id.etPanicoContato)
 
@@ -4514,7 +4745,7 @@ jobs:
                   cbVoz.isChecked = prefs.getBoolean("alerta_voz", true)
                   etNotaMin.setText(prefs.getFloat("nota_minima", 0f).takeIf { it > 0f }?.let { RatoStorage.formatMoeda(it.toDouble()) } ?: "")
 
-                  cbRec.isChecked = prefs.getBoolean("mostrar_rec", false); cbAudio.isChecked = prefs.getBoolean("cam_audio", true); cbLoop.isChecked = prefs.getBoolean("cam_loop", true)
+                  cbRec.isChecked = prefs.getBoolean("mostrar_rec", false); cbLivePanico.isChecked = prefs.getBoolean("live_panico", true); cbAudio.isChecked = prefs.getBoolean("cam_audio", true); cbLoop.isChecked = prefs.getBoolean("cam_loop", true)
                   rgLente.check(if (prefs.getBoolean("cam_frontal", true)) R.id.rbCamFrontal else R.id.rbCamTraseira)
                   when (prefs.getInt("cam_res", 1)) { 0 -> rgRes.check(R.id.rbRes480); 2 -> rgRes.check(R.id.rbRes1080); else -> rgRes.check(R.id.rbRes720) }
                   etPanico.setText(prefs.getString("panico_contato", ""))
@@ -4630,7 +4861,7 @@ jobs:
                           .putFloat("preco_comb", etPrecoComb.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
                           .putFloat("custo_extra_km", etCustoExtra.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
                           .putBoolean("alerta_voz", cbVoz.isChecked).putFloat("nota_minima", etNotaMin.text.toString().replace(",", ".").toFloatOrNull() ?: 0f)
-                          .putBoolean("mostrar_rec", cbRec.isChecked).putBoolean("cam_audio", cbAudio.isChecked).putBoolean("cam_loop", cbLoop.isChecked)
+                          .putBoolean("mostrar_rec", cbRec.isChecked).putBoolean("live_panico", cbLivePanico.isChecked).putBoolean("cam_audio", cbAudio.isChecked).putBoolean("cam_loop", cbLoop.isChecked)
                           .putBoolean("cam_frontal", rgLente.checkedRadioButtonId != R.id.rbCamTraseira).putInt("cam_res", res)
                           .putString("panico_contato", etPanico.text.toString().trim())
                           .putBoolean("modo_somente_mapa", rgModo.checkedRadioButtonId == R.id.rbModoMapa)
